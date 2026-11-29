@@ -11,7 +11,7 @@
 // Consent, Santi's option B: the start menu asks once (#mtAsk in index.html, look in src/styles/10-metricas.css). YES = a random anonymous player id is kept in
 // localStorage (heads_pid) so returning players can be counted. NO or no answer = the same anonymous events, and nothing on the device but the answer (heads_stats).
 // Off on localhost / file: (the RANK rule of 26-ranking.js) and in test builds (window.__noMetrics, tools/test-hooks.json). Nothing runs per frame; it never throws.
-const MT_VER='v81';
+const MT_VER='v102';   // the game version each event carries (it stayed at v81 until v102)
 const MT={on:/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&!window.__noMetrics,
   sid:mtId(),pid:null,cs:'unset',visit:false,go:false,ready:null,film:null,g:0,gm:null,quitK:'',err:[],errK:new Set(),env:null};
 function mtId(){try{const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');}
@@ -71,11 +71,19 @@ function mtHide(){if(!MT.on)return;try{mtSend([mtVisit(),mtQuit()],true);}catch(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')mtHide();});
 addEventListener('pagehide',mtHide);
 // ---- errors: message trimmed, file:line, at most 5 different ones a session (the same one again only counts up while it waits) ----
-function mtErr(msg,at){if(!MT.on)return;msg=String(msg||'').replace(/\s+/g,' ').trim().slice(0,200);if(!msg)return;at=String(at||'').slice(0,120);const k=msg+'|'+at;
+function mtErr(msg,at){if(!MT.on)return;msg=String(msg||'').replace(/\s+/g,' ').trim().slice(0,200);if(!msg)return;at=String(at||'').slice(0,120);const k=msg+'|'+at.replace(/ · \d+ s/,'');
   if(MT.errK.has(k)){const o=MT.err.find(x=>x.k===k);if(o)o.n++;return;}
   if(MT.errK.size>=5)return;MT.errK.add(k);MT.err.push({k,msg,at,n:1});}
 const mtAt=(file,l,c)=>file?String(file).split(/[?#]/)[0].split('/').pop()+(l?':'+l+(c?':'+c:''):''):'';
-addEventListener('error',e=>{try{mtErr(e.message||(e.error&&e.error.message),mtAt(e.filename,e.lineno,e.colno));}catch(_){}});
+// v102: iPhone Safari sends many «Script error.»: the browser hides the message and the file when the script is not the page's own
+// (an extension, something the browser or an app injects). Such an error keeps its message, adds where the player was ([carga] loading,
+// [menú], [película], [partida], [cinemática], [fin]) so /admin splits them, and in place of the file: «sin archivo · N s» since the page opened (+ «· app» installed, «· oculta» page hidden).
+function mtPhase(){try{if(state==='play')return CINE.on?'cinemática':'partida';const o=document.getElementById('opening');if(o&&!o.hidden)return 'película';
+  if(state==='menu')return MT.ready===null?'carga':'menú';return 'fin';}catch(_){return '?';}}
+addEventListener('error',e=>{try{let msg=e.message||(e.error&&e.error.message),at=mtAt(e.filename,e.lineno,e.colno);
+  if(!at&&e.error&&e.error.stack){const s=/([^\s/()@]+\.js):(\d+):(\d+)/.exec(e.error.stack);if(s)at=mtAt(s[1],s[2],s[3]);}
+  if(!at&&msg){msg=msg+' ['+mtPhase()+']';at='sin archivo · '+Math.round(performance.now()/1000)+' s'+(instInstalled()?' · app':'')+(document.visibilityState==='hidden'?' · oculta':'');}
+  mtErr(msg,at);}catch(_){}});
 addEventListener('unhandledrejection',e=>{try{const r=e.reason,s=r&&r.stack&&/([^\s/()]+\.js):(\d+):(\d+)/.exec(r.stack);mtErr('(promesa) '+(r&&r.message||r),s?mtAt(s[1],s[2],s[3]):'');}catch(_){}});
 // ---- the question on the start menu (PC: top left, mirroring ES/EN · phone: in the top strip between the logo and ES/EN; it never covers JUGAR, ES/EN or PANTALLA COMPLETA)
 // It comes in once the menu intro is done (#menu.mgo in CSS, or after a while if the menu art failed), only while the question is open and only where metrics are on.

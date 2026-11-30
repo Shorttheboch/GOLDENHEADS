@@ -23,7 +23,7 @@ const EMPTY={summary:{visits:0,sessions:0,players:0,returning:0,games:0,games_pc
   daily:[],funnel:[],last_round:{all:null,pc:null,touch:null},round_secs:[],causes:[],countries:[],cities:[],platforms:{},os:{},browsers:{},screens:{},langs:{},
   installed:{yes:0,of:0,touch_yes:0,touch_of:0},quality:{},fps:{pc:null,touch:null,n:0},load:{pc_p50:null,pc_p90:null,touch_p50:null,touch_p90:null,not_ready:0},
   film:{},film_skip_secs:null,tutorial:{},tutorial_step:{},errors:[],quits:[]};
-const TITLES=['Resumen','Hasta dónde llegan','De qué mueren','Abandonos','Desde dónde','Con qué juegan','Película y tutorial','Errores'];
+const TITLES=['Resumen','De dónde llegan','Hasta dónde llegan','De qué mueren','Abandonos','Desde dónde','Con qué juegan','Película y tutorial','Errores'];
 
 async function page(b,opt,mode){
   const ctx=await b.newContext(opt);const p=await ctx.newPage();p.errs=[];p.calls=[];p.mode=mode||'data';p.outside=[];
@@ -47,7 +47,7 @@ const login=async(p,pw)=>{await p.fill('#pw',pw);await p.click('#login button[ty
 const loggedIn=p=>p.waitForFunction(()=>!document.getElementById('app').hidden&&document.querySelectorAll('#out section').length>0,null,{timeout:15000}).then(()=>true,()=>false);
 const look=p=>p.evaluate(()=>{let t=document.getElementById('out').innerText;for(const c of document.querySelectorAll('#out code'))t=t.replace(c.innerText,''); // (the error messages themselves may say undefined)
   return {titles:[...document.querySelectorAll('#out section h2')].map(h=>h.textContent),text:t,
-  funnel:document.querySelectorAll('.funnel .l').length,errRows:document.querySelectorAll('.tbl tbody tr').length,
+  funnel:document.querySelectorAll('.funnel .l').length,errRows:[...document.querySelectorAll('#out section')].find(x=>/Errores/.test(x.querySelector('h2').textContent))?.querySelectorAll('.tbl tbody tr').length,
   over:Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth,
   pressed:[...document.querySelectorAll('.seg button[aria-pressed=true]')].map(b=>b.textContent),
   fonts:document.fonts.check('800 16px TekturE')&&document.fonts.check('600 14px TitilliumH'),logo:(i=>i&&i.complete&&i.naturalWidth>0)(document.querySelector('header img'))};});
@@ -75,7 +75,8 @@ const look=p=>p.evaluate(()=>{let t=document.getElementById('out').innerText;for
   ok(await p.evaluate(()=>sessionStorage.getItem('heads_admin_key')==='dorado-2026'&&!localStorage.length&&!document.cookie),'password in sessionStorage only (no localStorage, no cookie)');
   await p.waitForTimeout(300);
   let L=await look(p);
-  ok(JSON.stringify(L.titles)===JSON.stringify(TITLES),'all 8 sections',L.titles);
+  ok(JSON.stringify(L.titles)===JSON.stringify(TITLES),'all 9 sections',L.titles);
+  ok(/Dentro de Instagram/.test(L.text)&&/Navegador, llegando desde Instagram/.test(L.text)&&/Enlace directo/.test(L.text)&&L.text.includes('visitas en navegador'),'v103: visits by origin, and «se va sin jugar» counted on browser visits only');
   ok(!/NaN|undefined|\[object/.test(L.text),'no NaN / undefined in the page');
   ok(L.funnel===SAMPLE.funnel.length,'funnel: one row per round ('+L.funnel+')');
   ok(L.errRows===SAMPLE.errors.length,'errors: one row per error ('+L.errRows+')');
@@ -144,7 +145,7 @@ const look=p=>p.evaluate(()=>{let t=document.getElementById('out').innerText;for
   p.rmode='503';await p.click('#reload');await p.waitForTimeout(500);
   st=await p.evaluate(()=>document.getElementById('state').textContent);ok(/v82-cuentas\.sql/.test(st)&&/SUPABASE_SECRET_KEY/.test(st),'503: says what is missing',st);
   p.rmode='data';await p.click('#tabs button[data-v=stats]');await p.waitForTimeout(500);
-  ok(await p.evaluate(()=>document.querySelectorAll('#out section').length===8&&document.getElementById('rkOut').hidden&&!document.getElementById('range').hidden),'back to Estadísticas: the 8 sections and the period buttons');
+  ok(await p.evaluate(()=>document.querySelectorAll('#out section').length===9&&document.getElementById('rkOut').hidden&&!document.getElementById('range').hidden),'back to Estadísticas: the 9 sections and the period buttons');
   ok(!p.errs.length,'no page errors (Ranking tab)',p.errs);ok(!p.outside.length,'no request to another site',p.outside);
   await p.context().close();
   for(const [w,h] of [[390,844],[844,390]]){

@@ -82,6 +82,16 @@ ev as (
 ),
 ok as (select * from ev where not test),
 visits as (select * from ok where kind = 'visit'),
+-- v103: where each visit came from. in_app = the «play in your browser» screen inside Instagram & co. (no game can start there, data.iab);
+-- from_app = a real browser reached from one of those apps (data.nav); direct = a link or the installed icon. Whether the session played
+-- at all is counted from its games (end / quit), whatever the visit itself said.
+vorig as (
+  select v.*,
+         case when v.data ->> 'iab' is not null then 'in_app' when v.data ->> 'nav' is not null then 'from_app' else 'direct' end as orig,
+         coalesce(v.data ->> 'iab', v.data ->> 'nav', '') as app,
+         exists (select 1 from public.events g where g.session_id = v.session_id and g.kind in ('end', 'quit')) as played
+  from visits v
+),
 games as (
   select distinct on (session_id, game) session_id, game, kind, platform, round, secs, cause, data
   from ok
@@ -154,11 +164,20 @@ select jsonb_build_object(
     'left_no_play',  (select count(*) from visits v      -- the visit never led to a game (whatever the visit itself said)
                       where not exists (select 1 from public.events g
                                         where g.session_id = v.session_id and g.kind in ('end', 'quit'))),
+    'visits_browser',       (select count(*) from vorig where orig <> 'in_app'),   -- v103: «left without playing» only makes sense in a real browser
+    'left_no_play_browser', (select count(*) from vorig where orig <> 'in_app' and not played),
     'consent_yes',   (select count(*) from visits where data ->> 'consent' = 'yes'),
     'consent_no',    (select count(*) from visits where data ->> 'consent' = 'no'),
     'consent_unset', (select count(*) from visits where data ->> 'consent' = 'unset'),
     'test_games',    (select count(distinct (session_id, game)) from ev where test and kind in ('end', 'quit'))
   ),
+  'origins', (select coalesce(jsonb_agg(jsonb_build_object('orig', orig, 'app', app, 'visits', n, 'ready', ready, 'go', go, 'played', played)
+                                       order by case orig when 'direct' then 0 when 'from_app' then 1 else 2 end, n desc), '[]'::jsonb)
+              from (select orig, app, count(*) as n,
+                           count(*) filter (where data -> 'ready' = 'true'::jsonb) as ready,
+                           count(*) filter (where data -> 'go' = 'true'::jsonb)    as go,
+                           count(*) filter (where played)                          as played
+                    from vorig group by orig, app) x),
   'daily', (select coalesce(jsonb_agg(jsonb_build_object('day', d, 'visits', visits, 'games', games) order by d), '[]'::jsonb) from days),
   'funnel', (select coalesce(jsonb_agg(jsonb_build_object('round', r, 'all', n_all, 'pc', n_pc, 'touch', n_touch) order by r), '[]'::jsonb) from funnel),
   'last_round', jsonb_build_object(

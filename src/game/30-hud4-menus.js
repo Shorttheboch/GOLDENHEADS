@@ -17,7 +17,7 @@ if(isTouch){
    .catch(e=>{console.warn('phone menu art unavailable',e);mmFail();});
   $('mmGo').addEventListener('click',()=>{if(!$('play').disabled)$('play').click();});
   setInterval(()=>{if($('menu').hidden)return;
-    if(MM.ready&&!MM.go&&$('langPick').hidden){MM.go=true;$('mobMenu').classList.add('go');$('menu').classList.add('mgo');
+    if(MM.ready&&!MM.go){MM.go=true;$('mobMenu').classList.add('go');$('menu').classList.add('mgo');
       if(!matchMedia('(prefers-reduced-motion:reduce)').matches){for(const [n,s,r] of MM_CUES)setTimeout(()=>{try{window.menuSfx&&menuSfx(n,1,r||1);}catch(e){}},s*1000);
         setTimeout(()=>{try{window.menuSfx&&menuSfx.fade&&menuSfx.fade('decode',0.15);}catch(e){}},MM_DECODE_END*1000);}}
     const d=$('play').disabled;$('mmGo').disabled=d;const t=TR(d?($('load').textContent||'CARGANDO').toUpperCase():'JUGAR');if($('mmGoT').textContent!==t)$('mmGoT').textContent=t;},200);}

@@ -1,4 +1,4 @@
-// PC with the REAL build (dist/, no test hooks): language picker, menu, a real mouse click on JUGAR, then the opening video.
+// PC with the REAL build (dist/, no test hooks): no language picker (v103), menu, a real mouse click on JUGAR, then the opening video.
 // The ship model is swapped for the light test one only because the software GPU runs out of memory with the 4K textures.
 const {chromium}=require('playwright');
 const path=require('path');
@@ -10,7 +10,7 @@ const {BASE,ARGS,shot,ROOT}=require('./lib.cjs');
  p.on('response',r=>{if(r.status()>=400)bad.push(r.status()+' '+r.url());});p.on('requestfailed',r=>{if(!/fonts\.g/.test(r.url()))bad.push('failed '+r.url()+' '+(r.failure()&&r.failure().errorText));});
  await p.route('**/assets/models/ship.glb',r=>r.fulfill({path:path.join(ROOT,'tools/test-assets/ship_test.glb'),contentType:'model/gltf-binary'}));
  await p.goto(BASE+'/index.html');
- await p.waitForSelector('#langPick:not([hidden])',{timeout:120000});await p.click('#langPick button[data-l=es]');
+ console.log('v103: no language picker:',await p.evaluate(()=>!document.getElementById('langPick')));
  await p.waitForFunction(()=>{const g=document.getElementById('menuGo');return g&&!g.disabled;},null,{timeout:300000});
  await p.waitForTimeout(3000);await p.screenshot({path:shot('pc_menu_real.png'),timeout:180000});
  const r=await p.evaluate(()=>{const g=document.getElementById('menuGo').getBoundingClientRect();return [g.left+g.width/2,g.top+g.height/2];});

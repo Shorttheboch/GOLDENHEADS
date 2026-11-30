@@ -32,7 +32,7 @@ let bad=0;const ok=(c,m,i)=>{console.log((c?'  ok   ':'  FAIL ')+m+(i!==undefine
   }catch(e){console.log('  (no ffprobe: file checks skipped) '+e.message.slice(0,80));}
 
   const FILM=path.join(OUT,'opening_test.webm');let film=false;
-  try{cp.execFileSync('ffmpeg',['-y','-loglevel','error','-f','lavfi','-i','testsrc=size=160x90:rate=10','-t','12','-c:v','libvpx','-b:v','60k','-an',FILM]);film=true;}catch(_){console.log('  (no ffmpeg: the playing case is skipped)');}
+  try{cp.execFileSync('ffmpeg',['-y','-loglevel','error','-f','lavfi','-i','testsrc=size=160x90:rate=10','-t','30','-c:v','libvpx','-b:v','60k','-an',FILM]);film=true;}catch(_){console.log('  (no ffmpeg: the playing case is skipped)');}
   const b=await chromium.launch({args:ARGS});
   async function open(phone,url){
     const ctx=await b.newContext(phone?{viewport:{width:844,height:390},deviceScaleFactor:1,isMobile:true,hasTouch:true}:{viewport:{width:960,height:540}});
@@ -59,8 +59,11 @@ let bad=0;const ok=(c,m,i)=>{console.log((c?'  ok   ':'  FAIL ')+m+(i!==undefine
       await p.waitForFunction(()=>window.OPF&&OPF.first>=0&&+getComputedStyle(document.getElementById('opWait')).opacity<0.05,null,{timeout:20000}).catch(()=>{});
       s=await st(p);ok(s.opf&&s.opf.first>=0&&!s.wait&&s.ring<0.05,'first picture after '+(s.opf&&s.opf.first)+' ms, the ring is gone',s);
       await p.screenshot({path:shot('opening_'+tag+'_plays.png'),timeout:8000}).catch(()=>console.log('  (screenshot timed out)'));
-      await p.evaluate(()=>document.getElementById('opSkip').click());await p.waitForFunction(()=>window.__T&&__T.state==='play',null,{timeout:30000});await waitVisit(p);
-      const v=visit(p);ok(v.film==='skipped'&&v.filmF>=0&&v.filmW>=0,'visit: skipped, filmF '+v.filmF+', filmW '+v.filmW,v);
+      if(!phone){await p.evaluate(()=>document.getElementById('opSkip').click());await p.waitForFunction(()=>window.__T&&__T.state==='play',null,{timeout:30000}).catch(async e=>{console.log('DBG',JSON.stringify(await p.evaluate(()=>({st:window.__T&&__T.state,opf:window.OPF,hid:document.getElementById('opening').hidden,cls:document.getElementById('opening').className}))));throw e;});await waitVisit(p);
+        const v=visit(p);ok(v.film==='skipped'&&v.filmF>=0&&v.filmW>=0,'visit: skipped, filmF '+v.filmF+', filmW '+v.filmW,v);}
+      else{ // watched to the end (30 s): the end of the film starts the game, not the watchdog
+        await p.waitForFunction(()=>window.__T&&__T.state==='play',null,{timeout:90000}).catch(()=>{});await waitVisit(p);
+        const v=visit(p),o=await p.evaluate(()=>({...window.OPF}));ok(v.film==='watched'&&!o.stuck&&v.filmF>=0,'watched to the end: the game starts when the film ends (not by the watchdog)',{v,o});}
       ok(!p.errs.length,'no page errors',p.errs);await p.context().close();}
 
     console.log('2) '+tag+': the film never gets any data');

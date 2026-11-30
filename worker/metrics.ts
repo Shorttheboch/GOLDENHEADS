@@ -42,7 +42,8 @@ const DATA: Record<string, [string, (v: unknown) => unknown][]> = {
   visit: [
     ["scr", (v) => oneOf(v, ["phone", "tablet", "pc-s", "pc-m", "pc-l"])], ["blang", (v) => (typeof v === "string" && /^[a-z]{2}$/.test(v) ? v : null)],
     ["inst", bool], ["go", bool], ["ready", bool], ["consent", (v) => oneOf(v, ["yes", "no", "unset"])], ["load", (v) => int(v, 0, 600_000)],
-    ["film", (v) => oneOf(v, ["none", "watched", "skipped", "error", "left"])], ["filmS", (v) => int(v, 0, 120)],
+    ["film", (v) => oneOf(v, ["none", "watched", "skipped", "error", "left", "black", "stuck", "left_black"])], ["filmS", (v) => int(v, 0, 120)],
+    ["filmF", (v) => int(v, -1, 60000)], ["filmW", (v) => int(v, 0, 100)],   // v104: ms to the first picture (-1 none), times it waited for data
     // v99: the app whose browser the page is open in (Instagram, Facebook, TikTok, Threads, Messenger) and the app the player left to come here (public/navegador.js)
     ["iab", (v) => oneOf(v, ["ig", "fb", "tt", "th", "ms"])], ["nav", (v) => oneOf(v, ["ig", "fb", "tt", "th", "ms"])],
   ],

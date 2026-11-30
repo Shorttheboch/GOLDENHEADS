@@ -74,7 +74,7 @@ const hide=p=>p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{
   await startGame(p,false);await p.evaluate(()=>{window.__noSpawn=1;});await waitSent(p,1);
   ok(p.sent.length===1&&p.sent[0].e.length===1,'JUGAR: one request',p.sent);
   const v=all(p)[0]||{};
-  ok(v.kind==='visit'&&HEX.test(v.sid)&&v.ver==='v103'&&v.plat==='pc'&&v.lang==='es'&&!('pid' in v)&&!v.test,'visit: session id, v103, pc, es, no player id, not a test',v);
+  ok(v.kind==='visit'&&HEX.test(v.sid)&&v.ver==='v104'&&v.plat==='pc'&&v.lang==='es'&&!('pid' in v)&&!v.test,'visit: session id, v104, pc, es, no player id, not a test',v);
   ok(v.consent==='no'&&v.go===true&&v.ready===true&&v.load>0&&v.film==='none'&&/^pc-[sml]$/.test(v.scr)&&v.inst===false&&typeof v.os==='string'&&typeof v.br==='string','visit: consent, played, load time '+v.load+' ms, film none (test build), screen '+v.scr+', not installed, '+v.os+'/'+v.br,v);
   ok(p.sent[0].type==='fetch'&&/json/.test(p.sent[0].ct),'sent with fetch (keepalive), JSON',p.sent[0]);
   ok(await p.evaluate(()=>document.getElementById('menu').hidden),'the menu (and the question) are gone during play');
@@ -95,7 +95,7 @@ const hide=p=>p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{
   const eC=errs.find(x=>/^Script error\./.test(x.msg));
   ok(errs.length===3&&eA&&eA.n===2&&eB&&/^\(promesa\)/.test(eB.msg)&&eA.sid===v.sid,'errors ride with the end event: deduplicated (the same one twice = n 2), the promise one marked',errs);
   ok(eC&&eC.msg==='Script error. [partida]'&&eC.n===2&&/^sin archivo · \d+ s$/.test(eC.at),'v102: an error without file says where the player was and when (deduplicated across seconds)',eC);
-  ok(v.ver==='v103'&&e.ver==='v103','v102: events carry the real game version',[v.ver,e.ver]);
+  ok(v.ver==='v104'&&e.ver==='v104','v102: events carry the real game version',[v.ver,e.ver]);
   ok(eA&&eA.msg.length<=200&&typeof eA.at==='string','error: message and place',eA);
   // second game, then the page is hidden mid-game: a quit beacon
   await p.evaluate(()=>document.getElementById('again').click());await p.waitForFunction(()=>__T.state==='play',null,{timeout:60000});await p.waitForTimeout(1500);
@@ -129,7 +129,7 @@ const hide=p=>p.evaluate(()=>{Object.defineProperty(document,'visibilityState',{
   await p.evaluate(()=>document.getElementById('opSkip').click());await p.waitForFunction(()=>window.__T&&__T.state==='play',null,{timeout:60000});await p.evaluate(()=>{window.__noSpawn=1;});await waitSent(p,1);
   let vv=all(p)[0]||{};
   ok(vv.kind==='visit'&&vv.pid===st.pid&&vv.consent==='yes'&&vv.lang==='en','visit: the player id, consent yes, English',vv);
-  if(film)ok(vv.film==='skipped'&&vv.filmS>=1&&vv.filmS<12,'visit: film skipped at '+vv.filmS+' s',vv);else ok(vv.film==='error','visit: film error (it could not play)',vv);
+  if(film)ok(vv.film==='skipped'&&vv.filmS>=1&&vv.filmS<12&&vv.filmF>=0&&vv.filmF<5000&&vv.filmW>=0,'visit: film skipped at '+vv.filmS+' s, first picture after '+vv.filmF+' ms (v104)',vv);else ok(vv.film==='error','visit: film error (it could not play)',vv);
   await endGame(p,'cargo');await waitSent(p,2);const ee=all(p).find(x=>x.kind==='end')||{};
   ok(ee.pid===st.pid&&ee.cause==='cargo','end: the same player id, cause cargo',ee);
   await p.reload();await menuReady(p);

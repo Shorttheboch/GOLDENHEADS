@@ -46,7 +46,7 @@ const deepKeys=(o,out=new Set())=>{if(o&&typeof o==='object')for(const [k,v] of 
   // no variables yet
   let r=await post(fn,{e:[{kind:'visit',sid:SID}]});ok(r.status===503,'no SUPABASE_URL / SUPABASE_SECRET_KEY -> 503',r.status);
   Object.assign(ENV,{SUPABASE_URL:'https://abcdefgh.supabase.co',SUPABASE_SECRET_KEY:'sb_secret_TESTKEY_123'});
-  const visit={kind:'visit',sid:SID,pid:PID,ver:'v81',plat:'touch',os:'android',br:'chrome',lang:'en',scr:'phone',blang:'es',inst:true,go:true,ready:true,load:8123.4,consent:'yes',film:'skipped',filmS:7,evil:'<script>',ip:'1.2.3.4'};
+  const visit={kind:'visit',sid:SID,pid:PID,ver:'v81',plat:'touch',os:'android',br:'chrome',lang:'en',scr:'phone',blang:'es',inst:true,go:true,ready:true,load:8123.4,consent:'yes',film:'black',filmS:7,filmF:-1,filmW:250,evil:'<script>',ip:'1.2.3.4'};
   const end={kind:'end',sid:SID,pid:PID,ver:'v81',plat:'touch',os:'android',br:'chrome',lang:'en',game:2,round:7,cause:'ship',secs:612,score:1e12,combat:-5,cargo:'900',kills:44,heads:'x',acc:150,xp:2,eggs:1,eggsK:1,spit:1,inc:0,rep:9,q:2,qMax:3,fps:48,
     rt:Array.from({length:100},(_,i)=>i===3?-20:i===4?'zz':80+i),tut:'skip',tutStep:2,test:'yes',extra:{a:1}};
   const err={kind:'error',sid:SID,ver:'v81',plat:'touch',os:'android',br:'chrome',lang:'en',msg:'TypeError:\u0000 boom '+'x'.repeat(500),at:'index.js:1:2'.repeat(30),n:2};
@@ -61,7 +61,7 @@ const deepKeys=(o,out=new Set())=>{if(o&&typeof o==='object')for(const [k,v] of 
   ok(v.country==='ES'&&v.region==='Valencia'&&v.city==='València','geo from request.cf: country, region, city',{c:v.country,r:v.region,ci:v.city});
   ok(!JSON.stringify(L.inserts).includes(IP)&&!JSON.stringify(L.inserts).includes('1.2.3.4'),'no IP stored anywhere (neither the real one nor one sent in the body)');
   ok(v.player_id===PID&&v.session_id===SID&&v.version==='v81'&&v.platform==='touch'&&v.lang==='en'&&v.test===false,'visit: ids, version, platform, language',v);
-  ok(JSON.stringify(v.data)===JSON.stringify({scr:'phone',blang:'es',inst:true,go:true,ready:true,consent:'yes',load:8123,film:'skipped',filmS:7}),'visit data: whitelisted keys only, numbers rounded',v.data);
+  ok(JSON.stringify(v.data)===JSON.stringify({scr:'phone',blang:'es',inst:true,go:true,ready:true,consent:'yes',load:8123,film:'black',filmS:7,filmF:-1,filmW:100}),'visit data: whitelisted keys only, numbers rounded, v104 film fields (black, filmF, filmW clamped)',v.data);
   ok(v.game===null&&v.round===null&&v.cause===null,'visit: no game / round / cause');
   ok(e.round===7&&e.game===2&&e.secs===612&&e.cause==='ship','end: round, game, play time, cause',e);
   ok(e.data.score===1e8&&e.data.combat===0&&e.data.cargo===900&&e.data.acc===100&&!('heads' in e.data),'end: numbers clamped (score 1e12 -> 1e8, -5 -> 0, acc 150 -> 100), a non-number dropped',e.data);

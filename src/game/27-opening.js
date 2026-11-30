@@ -15,7 +15,7 @@ function playOpening(done){const el=$('opening'),v=$('opVid');let fin=false,idle
   const dog=setInterval(()=>{if(fin){clearInterval(dog);return;}const now=performance.now();pic(); // a busy page can run this before the frame callback
     if(v.currentTime!==lastT){lastT=v.currentTime;lastMove=now;}
     if((opf.first<0&&now-opf.t0>10000)||(opf.first>=0&&!v.paused&&!v.ended&&now-lastMove>7000)){opf.stuck=true;opf.at=Math.round(now-opf.t0);clearInterval(dog);end();}},500);
-  v.src=window.__OPENING||'assets/opening.mp4?v104';v.onended=end;v.onerror=end;
+  v.src=window.__OPENING||(isTouch?'assets/opening_mobile.mp4?v104':'assets/opening.mp4?v104'); // v104: phones get the 720p film (5.9 MB instead of 11.6)v.onended=end;v.onerror=end;
   v.ontimeupdate=()=>{pic();$('opBar').firstChild.style.width=(v.currentTime/(v.duration||35)*100)+'%';};
   el.hidden=false;requestAnimationFrame(()=>el.classList.add('on'));setTimeout(()=>{if(!fin)MENU_BG.warm=true;},800);if(master)master.gain.value=0; // the film carries its own sound
   v.play().catch(()=>{v.muted=true;v.play().catch(end);});

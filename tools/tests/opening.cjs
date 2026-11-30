@@ -5,7 +5,7 @@
 //            first picture came (filmF) and how often it waited (filmW)
 //   hang     the film never gets any data: the ring turns, and after 10 s the game starts by itself; the visit says 'stuck', filmF -1
 //   black    skipped before any picture: the visit says 'black'
-//   the real file: public/assets/opening.mp4 is H.264 1080p, AAC, moov at the start (fast start), and the poster exists
+//   the real files: public/assets/opening.mp4 is H.264 1080p (opening_mobile.mp4, for touch, 720p), AAC, moov at the start (fast start), and the poster exists
 const {chromium}=require('playwright');
 const fs=require('fs'),path=require('path'),cp=require('child_process');
 const {BASE,ARGS,shot,OUT,ROOT}=require('./lib.cjs');
@@ -23,6 +23,12 @@ let bad=0;const ok=(c,m,i)=>{console.log((c?'  ok   ':'  FAIL ')+m+(i!==undefine
     const d=+j.format.duration;ok(d>20&&d<60,'duration '+d.toFixed(1)+' s');
     const head=Buffer.alloc(4096);const fd=fs.openSync(MP4,'r');fs.readSync(fd,head,0,4096,0);fs.closeSync(fd);
     const moov=head.indexOf('moov'),mdat=head.indexOf('mdat');ok(moov>0&&(mdat<0||moov<mdat),'moov before mdat (fast start: plays while it downloads)',{moov,mdat});
+    // v104: the phone film, 720p, about half the size
+    const M2=path.join(ROOT,'public/assets/opening_mobile.mp4');const k=JSON.parse(cp.execFileSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',M2]).toString());
+    const v2=k.streams.find(s=>s.codec_type==='video');
+    ok(v2&&v2.codec_name==='h264'&&v2.width===1280&&v2.height===720&&v2.pix_fmt==='yuv420p'&&k.streams.some(s=>s.codec_type==='audio'&&s.codec_name==='aac')&&Math.abs(+k.format.duration-d)<0.3,'phone film: H.264 1280x720 + AAC, same length',v2&&{w:v2.width,h:v2.height});
+    ok(fs.statSync(M2).size<fs.statSync(MP4).size*0.6,'phone film '+(fs.statSync(M2).size/1048576).toFixed(1)+' MB (PC '+(fs.statSync(MP4).size/1048576).toFixed(1)+' MB)');
+    const h2=Buffer.alloc(4096);const fd2=fs.openSync(M2,'r');fs.readSync(fd2,h2,0,4096,0);fs.closeSync(fd2);ok(h2.indexOf('moov')>0&&(h2.indexOf('mdat')<0||h2.indexOf('moov')<h2.indexOf('mdat')),'phone film: fast start');
   }catch(e){console.log('  (no ffprobe: file checks skipped) '+e.message.slice(0,80));}
 
   const FILM=path.join(OUT,'opening_test.webm');let film=false;

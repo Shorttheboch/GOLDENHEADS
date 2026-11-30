@@ -41,7 +41,7 @@ function parseHeaders(t){const rules=[];let cur=null;for(const l of t.split('\n'
 const pathMatch=(pat,p)=>pat.endsWith('*')?p.startsWith(pat.slice(0,-1)):pat===p;
 
 // ---------- a server that does what Cloudflare's static assets + the Worker's /api do ----------
-const MEDIA=/\/assets\/(opening\.mp4|music\/[A-Za-z0-9_-]+\.mp3)$/; // worker/media.ts
+const MEDIA=/\/assets\/(opening(?:_mobile)?\.mp4|music\/[A-Za-z0-9_-]+\.mp3)$/; // worker/media.ts
 function serve(dir,{redirects=[],headers=[],rangeAll=false}){
   const api=[],hits=[];
   const isFile=f=>{try{return fs.statSync(f).isFile();}catch(_){return false;}};
@@ -152,10 +152,11 @@ function siteChecks(tag,L,O,{need=[],allow=[],allowStatus=[]}={}){
     r=await get(S.port,'/headsrescue/sw.js');ok(r.h['cache-control']==='no-cache','/headsrescue/sw.js: no-cache',r.h['cache-control']);
     r=await get(S.port,'/headsrescue/manifest.webmanifest');ok(r.h['cache-control']==='no-cache'&&r.h['content-type']==='application/manifest+json','/headsrescue/manifest.webmanifest: no-cache, application/manifest+json',r.h);
     r=await get(S.port,'/headsrescue/admin');ok(r.h['x-robots-tag']==='noindex, nofollow, noarchive'&&r.h['cache-control']==='no-cache'&&r.h['referrer-policy']==='no-referrer'&&r.h['x-frame-options']==='DENY','/headsrescue/admin: noindex, no-cache, no-referrer, DENY',r.h);
-    r=await get(S.port,'/headsrescue/assets/opening.mp4',{range:'bytes=0-1'});ok(r.s===206&&r.h['content-range']==='bytes 0-1/'+fs.statSync(path.join(dist,'assets/opening.mp4')).size,'the film: Range -> 206 (the Worker cuts it: worker/media.ts)',r.h);
+    r=await get(S.port,'/headsrescue/assets/opening.mp4',{range:'bytes=0-1'});ok(r.s===206&&r.h['content-range']==='bytes 0-1/'+fs.statSync(path.join(dist,'assets/opening.mp4')).size,'the film: Range -> 206 (the Worker cuts it: worker/media.ts)',r.h)
+    r=await get(S.port,'/headsrescue/assets/opening_mobile.mp4',{range:'bytes=0-1'});ok(r.s===206&&r.h['content-range']==='bytes 0-1/'+fs.statSync(path.join(dist,'assets/opening_mobile.mp4')).size,'the phone film (v104): Range -> 206',r.h);;
     r=await get(S.port,'/headsrescue/assets/models/egg.glb',{range:'bytes=0-1'});ok(r.s===200,'a plain file: Range ignored, 200 (as Cloudflare\'s static assets)',r.s);
     const ms=JSON.parse(fs.readFileSync(path.join(tmp,'headsrescue/assets/media.json'),'utf8'));
-    ok(ms['opening.mp4']===fs.statSync(path.join(dist,'assets/opening.mp4')).size&&ms['music/game.mp3']===fs.statSync(path.join(dist,'assets/music/game.mp3')).size&&ms['music/menu.mp3']>0,'make-site: headsrescue/assets/media.json has the sizes of the film and the music',ms);
+    ok(ms['opening.mp4']===fs.statSync(path.join(dist,'assets/opening.mp4')).size&&ms['opening_mobile.mp4']===fs.statSync(path.join(dist,'assets/opening_mobile.mp4')).size&&ms['music/game.mp3']===fs.statSync(path.join(dist,'assets/music/game.mp3')).size&&ms['music/menu.mp3']>0,'make-site: headsrescue/assets/media.json has the sizes of the film and the music',ms);
     // netlify.toml from v85 on: the old address sends everything here
     const toml=fs.readFileSync(path.join(ROOT,'netlify.toml'),'utf8'),R=[...toml.matchAll(/\[\[redirects\]\]\s+from = "([^"]+)"\s+to = "([^"]+)"\s+status = (\d+)\s+force = (true|false)/g)].map(m=>({from:m[1],to:m[2],code:+m[3],force:m[4]==='true'}));
     const nl=u=>{const x=new URL(u,'https://heads-rescate-dorado.netlify.app'),p=x.pathname;for(const r of R)if(pathMatch(r.from,p))return r.code+' '+r.to.replace(':splat',r.from.endsWith('*')?p.slice(r.from.length-1):'')+x.search;return null;};
@@ -207,7 +208,7 @@ function siteChecks(tag,L,O,{need=[],allow=[],allowStatus=[]}={}){
   await jugar(p,true);
   const cx=422,cy=250;await p.touchscreen.tap(cx,cy);await p.waitForTimeout(3000);
   await p.screenshot({path:shot(`subpath_${LAYOUT}_${BUILD}_phone_play.png`),timeout:180000});
-  siteChecks('phone',p.L,O,{need:[['the phone menu art',/\/assets\/ui\/menumob\/.*\.webp$/],['the ship',/\/assets\/models\/ship_(mobile|test)\.glb$/],['the opening film',/\/assets\/opening\.mp4$/],
+  siteChecks('phone',p.L,O,{need:[['the phone menu art',/\/assets\/ui\/menumob\/.*\.webp$/],['the ship',/\/assets\/models\/ship_(mobile|test)\.glb$/],['the phone film (v104)',/\/assets\/opening_mobile\.mp4$/],
     ['game music',/\/assets\/music\/game\.mp3$/],['the manifest',/\/manifest\.webmanifest$/],['the phone HUD font (Saira)',/\/js\/saira-condensed-.*\.woff2$/]].map(([n,re])=>[n,new RegExp('^'+PRE.replace('/','\\/')+re.source)])});
   ok(S.api.slice(api1).some(a=>a.p==='/api/run'),'phone: /api/run at the root',S.api.slice(api1).map(a=>a.m+' '+a.p));
   await p.reload();await p.waitForLoadState('load');await menuReady(p,true);

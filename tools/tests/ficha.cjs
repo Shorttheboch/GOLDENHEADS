@@ -1,10 +1,11 @@
-// Character sheets (not a test): the astronaut, the normal spider and the ship as the game draws them (same models, materials, environment light and
+// Character sheets (not a test): the astronaut, the normal spider, the Spitter, the Incinerator and the ship as the game draws them (same models, materials, environment light and
 // post-processing: bloom, grade), in a dark studio with key / fill / rim light, from several sides, plus close-ups of the faces and the guns.
 // Writes out/ficha_<subject>_<view>.jpg (square, HEADS_FICHA_PX per side, 2560 by default). The test build is used for its hooks, but the ship is the
 // real 4K one (the request for ship_test.glb is answered with ship.glb) and texture anisotropy goes back to 8. Best on a machine with a graphics card.
 const {chromium}=require('playwright');const fs=require('fs');const path=require('path');const {BASE,ARGS,shot,lateReady,ROOT}=require('./lib.cjs');
 const PX=+(process.env.HEADS_FICHA_PX||2560),DPR=2,VP=Math.round(PX/DPR);
 const DIR=process.argv[2]||process.env.HEADS_DIR||'dist-test';
+const ONLY=(process.env.HEADS_FICHA_ONLY||'').split(',').filter(Boolean),want=k=>!ONLY.length||ONLY.includes(k); // astronauta,arana,escupidora,incineradora,nave
 (async()=>{const b=await chromium.launch({args:ARGS});
  const ctx=await b.newContext({viewport:{width:VP,height:VP},deviceScaleFactor:DPR});const p=await ctx.newPage();
  p.on('pageerror',e=>console.log('ERR',e.message));
@@ -51,6 +52,7 @@ const DIR=process.argv[2]||process.env.HEADS_DIR||'dist-test';
    const x=fx*Math.cos(a)+sx*Math.sin(a),z=fz*Math.cos(a)+sz*Math.sin(a);return [x*Math.cos(e),Math.sin(e),z*Math.cos(e)];};
  const fit=(h,fov=26)=>h/2/Math.tan(fov*Math.PI/360)*1.18;
 
+ if(want('astronauta')){
  // ======== astronaut
  const A=await p.evaluate(()=>{const THREE=__THREE,P=__heads.P,{S}=__ST,pis=window.__pistol;
    const piv=new THREE.Group();S.add(piv);piv.attach(P.rig);piv.attach(pis);__ST.pivot=piv;
@@ -94,6 +96,8 @@ const DIR=process.argv[2]||process.env.HEADS_DIR||'dist-test';
  if(has2){await shotOf('arma_xp_perfil',{target:[0,0,0],dir:[1,0.05,0],dist:fit(has2*1.5)});await shotOf('arma_xp_tres_cuartos',{target:[0,0,0],dir:[0.8,0.45,0.6],dist:fit(has2*1.5)});}
  await p.evaluate(()=>{__ST.gunSolo.visible=false;});
 
+ }
+ if(want('arana')){
  // ======== spider (hunter)
  const SP=await p.evaluate(()=>{const THREE=__THREE,{S}=__ST;const g=window.__makeSpider('hunter');S.attach(g);g.position.set(0,0,0);g.quaternion.identity();g.updateMatrixWorld(true);
    g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}});
@@ -110,6 +114,49 @@ const DIR=process.argv[2]||process.env.HEADS_DIR||'dist-test';
  await shotOf('arana_cara_frente',{target:SP.head,dir:around(SP.f,0,6),dist:fit(sr*0.32)});
  await shotOf('arana_cara_tres_cuartos',{target:[SP.head[0]-SP.f[0]*0.12,SP.head[1]+0.03,SP.head[2]-SP.f[2]*0.12],dir:around(SP.f,38,16),dist:fit(sr*0.5)});
  await p.evaluate(()=>{__ST.spider.visible=false;});
+ }
+ // a skinned subject: its box from the skinned vertices, put in the studio at the origin
+ const boxOf=`(g)=>{const THREE=__THREE,box=new THREE.Box3(),v=new THREE.Vector3();g.updateMatrixWorld(true);g.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.update();const pos=o.geometry.attributes.position;for(let i=0;i<pos.count;i+=3){o.getVertexPosition(i,v);o.localToWorld(v);box.expandByPoint(v);}}});return box;}`;
+ if(want('escupidora')){
+ // ======== Spitter (the crab, as makeSpider('spitter') builds it)
+ const CR=await p.evaluate((boxOf)=>{const THREE=__THREE,{S}=__ST,bx=eval(boxOf);const g=window.__makeSpider('spitter');S.attach(g);g.position.set(0,0,0);g.quaternion.identity();g.scale.setScalar(1);g.updateMatrixWorld(true);
+   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}});
+   const box=bx(g),R=g.userData.rig;const head=R.body.localToWorld(R.headL.clone());const body=new THREE.Vector3();R.body.getWorldPosition(body);
+   const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());const f=head.clone().sub(body);f.y=0;f.normalize();
+   __ST.radius=Math.max(s.x,s.y,s.z)*0.6;__ST.crab=g;return {c:c.toArray(),s:s.toArray(),f:f.toArray(),head:head.toArray()};},boxOf);
+ console.log('crab',JSON.stringify(CR));
+ const cW=Math.max(CR.s[0],CR.s[2])*0.8;
+ for(const [n,deg,el] of [['frente',0,10],['tres_cuartos',40,18],['lado',90,8],['espalda',180,12],['tres_cuartos_atras',140,22]])
+   await shotOf('escupidora_'+n,{target:CR.c,dir:around(CR.f,deg,el),dist:fit(cW)});
+ await shotOf('escupidora_arriba',{target:CR.c,dir:[CR.f[0]*0.02,1,CR.f[2]*0.02],dist:fit(Math.max(CR.s[0],CR.s[2])*0.95),up:CR.f});
+ const cr=Math.max(CR.s[0],CR.s[2]);
+ await shotOf('escupidora_cara_frente',{target:CR.head,dir:around(CR.f,0,8),dist:fit(cr*0.36)});
+ await shotOf('escupidora_cara_tres_cuartos',{target:[CR.head[0]-CR.f[0]*0.1*cr,CR.head[1],CR.head[2]-CR.f[2]*0.1*cr],dir:around(CR.f,38,16),dist:fit(cr*0.5)});
+ await p.evaluate(()=>{__ST.crab.visible=false;});
+ }
+ if(want('incineradora')){
+ // ======== Incinerator (the four-armed biped, makeBiped(1): ~1 m tall, faces +Z), standing in a pose of its own animations
+ const POSE=process.env.HEADS_FICHA_POSE||'Idle',POSE_T=+(process.env.HEADS_FICHA_POSE_T||0.6);
+ const IN=await p.evaluate(({boxOf,POSE,POSE_T})=>{const THREE=__THREE,{S}=__ST,bx=eval(boxOf);const B=window.__makeBiped(1);if(!B)return null;const g=B.g;S.add(g);g.position.set(0,0,0);g.quaternion.identity();
+   const a=B.acts[POSE]||B.acts.Idle;for(const k in B.acts)B.acts[k].stop();a.reset().play();B.mixer.update(0);B.mixer.update(POSE_T);
+   if(B.mat&&B.mat.emissiveIntensity!==undefined)B.mat.emissiveIntensity=B.e0*1.4; // the orange core glows, as when it roars
+   g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}});g.updateMatrixWorld(true);
+   const box=bx(g);const c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
+   const nm=Object.keys(B.bones);const find=re=>{const k=nm.find(n=>re.test(n));if(!k)return null;const v=new THREE.Vector3();B.bones[k].getWorldPosition(v);return v.toArray();};
+   const head=find(/^head$/i)||find(/head/i),chest=find(/chest|spine.?2|spine_?03/i)||c.toArray();
+   const f=new THREE.Vector3(0,0,1).applyQuaternion(g.getWorldQuaternion(new THREE.Quaternion()));f.y=0;f.normalize();
+   __ST.radius=Math.max(s.x,s.y,s.z)*0.6;__ST.biped=g;return {c:c.toArray(),s:s.toArray(),f:f.toArray(),head,chest,bones:nm.filter(n=>/head|neck|chest|spine/i.test(n)).slice(0,12),anims:Object.keys(B.acts).length};},{boxOf,POSE,POSE_T});
+ console.log('biped',JSON.stringify(IN));
+ if(IN){const bH=Math.max(IN.s[1],Math.hypot(IN.s[0],IN.s[2])*0.7);
+  for(const [n,deg,el] of [['frente',0,6],['tres_cuartos',40,10],['lado',90,6],['espalda',180,8],['tres_cuartos_atras',140,12]])
+    await shotOf('incineradora_'+n,{target:IN.c,dir:around(IN.f,deg,el),dist:fit(bH)});
+  const hd=IN.head||IN.c,hr=IN.s[1];
+  await shotOf('incineradora_cara_frente',{target:hd,dir:around(IN.f,0,6),dist:fit(hr*0.3)});
+  await shotOf('incineradora_cara_tres_cuartos',{target:hd,dir:around(IN.f,35,12),dist:fit(hr*0.3)});
+  await shotOf('incineradora_nucleo',{target:IN.chest,dir:around(IN.f,15,4),dist:fit(hr*0.42)});
+  await p.evaluate(()=>{__ST.biped.visible=false;});}
+ }
+ if(want('nave')){
 
  // ======== ship
  const SH=await p.evaluate(()=>{const THREE=__THREE,{S}=__ST;let o=__scene.getObjectByName('SM_HEADS_Ship_Body');if(!o)return null;while(o.parent&&o.parent!==__scene)o=o.parent;
@@ -123,4 +170,5 @@ const DIR=process.argv[2]||process.env.HEADS_DIR||'dist-test';
   for(const [n,dir,ext] of [['frente',[0,0.1,1],X*1.12],['atras',[0,0.1,-1],X*1.12],['lado_der',[-1,0.05,0],Math.max(Z,Y)],['lado_izq',[1,0.05,0],Math.max(Z,Y)],
       ['tres_cuartos',[0.72,0.36,0.7],Z*0.82],['tres_cuartos_izq',[-0.72,0.36,0.7],Z*0.82],['tres_cuartos_atras',[0.7,0.38,-0.72],Z*0.82],['arriba',[0.001,1,0.001],Math.max(X,Z)],['abajo',[0.001,-1,0.001],Math.max(X,Z)]])
    await shotOf('nave_'+n,{target:SH.c,dir,dist:fit(ext*0.92),up:(n==='arriba'||n==='abajo')?[0,0,1]:null});}
+ }
  await b.close();console.log('done');})();

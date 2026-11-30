@@ -163,5 +163,10 @@
   "a": "function makeSpider(kind){",
   "b": "window.__makeSpider=k=>makeSpider(k);function makeSpider(kind){",
   "file": "game"
+ },
+ {
+  "a": "function makeBiped(scale=1){",
+  "b": "window.__makeBiped=s=>makeBiped(s);function makeBiped(scale=1){",
+  "file": "game"
  }
 ]

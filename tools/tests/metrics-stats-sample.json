@@ -1,223 +1,223 @@
 {
  "os": {
-  "ios": 141,
-  "mac": 57,
-  "android": 184,
-  "windows": 218
+  "ios": 145,
+  "mac": 46,
+  "android": 172,
+  "windows": 237
  },
  "fps": {
-  "n": 579,
-  "pc": 96,
-  "touch": 41
+  "n": 546,
+  "pc": 92,
+  "touch": 43
  },
  "film": {
-  "skipped": 256,
-  "watched": 194
+  "skipped": 242,
+  "watched": 164
  },
  "load": {
-  "pc_p50": 5799,
-  "pc_p90": 8221,
-  "not_ready": 0,
-  "touch_p50": 9559,
-  "touch_p90": 14068
+  "pc_p50": 5532,
+  "pc_p90": 8082,
+  "not_ready": 56,
+  "touch_p50": 9097,
+  "touch_p90": 13998
  },
  "daily": [
   {
-   "day": "2026-10-04",
-   "games": 5,
-   "visits": 5
+   "day": "2026-10-31",
+   "games": 9,
+   "visits": 9
   },
   {
-   "day": "2026-10-05",
-   "games": 23,
-   "visits": 18
-  },
-  {
-   "day": "2026-10-06",
-   "games": 22,
-   "visits": 20
-  },
-  {
-   "day": "2026-10-07",
-   "games": 24,
-   "visits": 21
-  },
-  {
-   "day": "2026-10-08",
-   "games": 30,
+   "day": "2026-11-01",
+   "games": 27,
    "visits": 27
   },
   {
-   "day": "2026-10-09",
-   "games": 16,
-   "visits": 16
-  },
-  {
-   "day": "2026-10-10",
-   "games": 28,
+   "day": "2026-11-02",
+   "games": 25,
    "visits": 24
   },
   {
-   "day": "2026-10-11",
-   "games": 19,
+   "day": "2026-11-03",
+   "games": 13,
    "visits": 13
   },
   {
-   "day": "2026-10-12",
-   "games": 26,
-   "visits": 21
-  },
-  {
-   "day": "2026-10-13",
-   "games": 14,
-   "visits": 14
-  },
-  {
-   "day": "2026-10-14",
-   "games": 28,
+   "day": "2026-11-04",
+   "games": 31,
    "visits": 27
   },
   {
-   "day": "2026-10-15",
+   "day": "2026-11-05",
    "games": 16,
-   "visits": 18
+   "visits": 15
   },
   {
-   "day": "2026-10-16",
-   "games": 21,
+   "day": "2026-11-06",
+   "games": 11,
+   "visits": 15
+  },
+  {
+   "day": "2026-11-07",
+   "games": 15,
+   "visits": 14
+  },
+  {
+   "day": "2026-11-08",
+   "games": 26,
    "visits": 20
   },
   {
-   "day": "2026-10-17",
-   "games": 24,
-   "visits": 28
-  },
-  {
-   "day": "2026-10-18",
-   "games": 14,
-   "visits": 11
-  },
-  {
-   "day": "2026-10-19",
+   "day": "2026-11-09",
    "games": 25,
-   "visits": 18
+   "visits": 17
   },
   {
-   "day": "2026-10-20",
-   "games": 22,
-   "visits": 18
+   "day": "2026-11-10",
+   "games": 24,
+   "visits": 29
   },
   {
-   "day": "2026-10-21",
-   "games": 22,
+   "day": "2026-11-11",
+   "games": 21,
    "visits": 21
   },
   {
-   "day": "2026-10-22",
-   "games": 17,
-   "visits": 17
+   "day": "2026-11-12",
+   "games": 28,
+   "visits": 32
   },
   {
-   "day": "2026-10-23",
-   "games": 18,
-   "visits": 17
+   "day": "2026-11-13",
+   "games": 15,
+   "visits": 19
   },
   {
-   "day": "2026-10-24",
-   "games": 31,
-   "visits": 25
-  },
-  {
-   "day": "2026-10-25",
-   "games": 20,
-   "visits": 16
-  },
-  {
-   "day": "2026-10-26",
+   "day": "2026-11-14",
    "games": 22,
    "visits": 19
   },
   {
-   "day": "2026-10-27",
-   "games": 15,
-   "visits": 16
+   "day": "2026-11-15",
+   "games": 14,
+   "visits": 15
   },
   {
-   "day": "2026-10-28",
-   "games": 29,
-   "visits": 28
+   "day": "2026-11-16",
+   "games": 20,
+   "visits": 14
   },
   {
-   "day": "2026-10-29",
+   "day": "2026-11-17",
+   "games": 26,
+   "visits": 21
+  },
+  {
+   "day": "2026-11-18",
    "games": 18,
+   "visits": 19
+  },
+  {
+   "day": "2026-11-19",
+   "games": 12,
+   "visits": 15
+  },
+  {
+   "day": "2026-11-20",
+   "games": 9,
+   "visits": 15
+  },
+  {
+   "day": "2026-11-21",
+   "games": 20,
    "visits": 17
   },
   {
-   "day": "2026-10-30",
-   "games": 22,
-   "visits": 22
+   "day": "2026-11-22",
+   "games": 14,
+   "visits": 19
   },
   {
-   "day": "2026-10-31",
-   "games": 15,
-   "visits": 13
+   "day": "2026-11-23",
+   "games": 14,
+   "visits": 17
   },
   {
-   "day": "2026-11-01",
-   "games": 32,
+   "day": "2026-11-24",
+   "games": 30,
    "visits": 29
   },
   {
-   "day": "2026-11-02",
-   "games": 34,
-   "visits": 27
+   "day": "2026-11-25",
+   "games": 25,
+   "visits": 22
   },
   {
-   "day": "2026-11-03",
-   "games": 9,
-   "visits": 14
+   "day": "2026-11-26",
+   "games": 34,
+   "visits": 22
+  },
+  {
+   "day": "2026-11-27",
+   "games": 26,
+   "visits": 20
+  },
+  {
+   "day": "2026-11-28",
+   "games": 17,
+   "visits": 22
+  },
+  {
+   "day": "2026-11-29",
+   "games": 18,
+   "visits": 23
+  },
+  {
+   "day": "2026-11-30",
+   "games": 10,
+   "visits": 9
   }
  ],
  "langs": {
-  "en": 115,
-  "es": 485
+  "en": 141,
+  "es": 459
  },
  "quits": [
   {
-   "pc": 11,
-   "all": 30,
+   "pc": 15,
+   "all": 25,
    "round": 1,
-   "touch": 19
+   "touch": 10
+  },
+  {
+   "pc": 12,
+   "all": 14,
+   "round": 2,
+   "touch": 2
   },
   {
    "pc": 6,
-   "all": 14,
-   "round": 2,
-   "touch": 8
-  },
-  {
-   "pc": 8,
-   "all": 21,
+   "all": 10,
    "round": 3,
-   "touch": 13
+   "touch": 4
   },
   {
-   "pc": 1,
-   "all": 3,
+   "pc": 3,
+   "all": 5,
    "round": 4,
    "touch": 2
   },
   {
-   "pc": 1,
-   "all": 3,
+   "pc": 4,
+   "all": 4,
    "round": 5,
-   "touch": 2
+   "touch": 0
   },
   {
-   "pc": 3,
-   "all": 8,
+   "pc": 4,
+   "all": 5,
    "round": 6,
-   "touch": 5
+   "touch": 1
   },
   {
    "pc": 2,
@@ -226,169 +226,183 @@
    "touch": 0
   },
   {
-   "pc": 1,
-   "all": 1,
+   "pc": 2,
+   "all": 4,
    "round": 10,
-   "touch": 0
+   "touch": 2
   }
  ],
  "causes": [
   {
-   "dead": 87,
-   "quit": 30,
-   "ship": 49,
-   "cargo": 39,
+   "dead": 79,
+   "quit": 25,
+   "ship": 45,
+   "cargo": 34,
    "round": 1
   },
   {
-   "dead": 51,
+   "dead": 58,
    "quit": 14,
-   "ship": 33,
-   "cargo": 26,
+   "ship": 39,
+   "cargo": 39,
    "round": 2
   },
   {
-   "dead": 48,
-   "quit": 21,
-   "ship": 29,
-   "cargo": 20,
+   "dead": 35,
+   "quit": 10,
+   "ship": 22,
+   "cargo": 19,
    "round": 3
   },
   {
-   "dead": 17,
-   "quit": 3,
-   "ship": 33,
-   "cargo": 19,
+   "dead": 10,
+   "quit": 5,
+   "ship": 27,
+   "cargo": 17,
    "round": 4
   },
   {
-   "dead": 11,
-   "quit": 3,
-   "ship": 17,
-   "cargo": 18,
+   "dead": 8,
+   "quit": 4,
+   "ship": 27,
+   "cargo": 9,
    "round": 5
   },
   {
-   "dead": 8,
-   "quit": 8,
-   "ship": 17,
-   "cargo": 12,
+   "dead": 5,
+   "quit": 5,
+   "ship": 13,
+   "cargo": 7,
    "round": 6
   },
   {
-   "dead": 6,
+   "dead": 4,
    "quit": 2,
-   "ship": 4,
-   "cargo": 4,
+   "ship": 9,
+   "cargo": 7,
    "round": 7
   },
   {
    "dead": 3,
    "quit": 0,
-   "ship": 4,
-   "cargo": 6,
+   "ship": 7,
+   "cargo": 2,
    "round": 8
   },
   {
-   "dead": 3,
+   "dead": 4,
    "quit": 0,
-   "ship": 2,
-   "cargo": 1,
+   "ship": 7,
+   "cargo": 2,
    "round": 9
   },
   {
-   "dead": 2,
-   "quit": 1,
-   "ship": 3,
+   "dead": 1,
+   "quit": 4,
+   "ship": 0,
    "cargo": 0,
    "round": 10
   },
   {
-   "dead": 1,
+   "dead": 0,
    "quit": 0,
    "ship": 1,
    "cargo": 0,
    "round": 11
   },
   {
-   "dead": 1,
-   "quit": 0,
-   "ship": 0,
-   "cargo": 1,
-   "round": 12
-  },
-  {
    "dead": 0,
    "quit": 0,
    "ship": 2,
    "cargo": 0,
-   "round": 13
+   "round": 12
   },
   {
    "dead": 0,
    "quit": 0,
    "ship": 1,
    "cargo": 0,
+   "round": 13
+  },
+  {
+   "dead": 1,
+   "quit": 0,
+   "ship": 0,
+   "cargo": 0,
    "round": 14
+  },
+  {
+   "dead": 0,
+   "quit": 0,
+   "ship": 1,
+   "cargo": 0,
+   "round": 16
+  },
+  {
+   "dead": 0,
+   "quit": 0,
+   "ship": 0,
+   "cargo": 1,
+   "round": 20
   }
  ],
  "cities": [
   {
-   "n": 167,
+   "n": 179,
    "city": "Valencia",
    "code": "ES",
    "region": "Valencia"
   },
   {
-   "n": 120,
+   "n": 135,
    "city": "Madrid",
    "code": "ES",
    "region": "Madrid"
   },
   {
-   "n": 96,
+   "n": 89,
    "city": "Barcelona",
    "code": "ES",
    "region": "Cataluña"
   },
   {
-   "n": 58,
-   "city": "Buenos Aires",
-   "code": "AR",
-   "region": "Buenos Aires"
-  },
-  {
-   "n": 45,
+   "n": 49,
    "city": "Sevilla",
    "code": "ES",
    "region": "Andalucía"
   },
   {
-   "n": 37,
+   "n": 47,
+   "city": "Buenos Aires",
+   "code": "AR",
+   "region": "Buenos Aires"
+  },
+  {
+   "n": 35,
    "city": "Ciudad de México",
    "code": "MX",
    "region": "Ciudad de México"
   },
   {
-   "n": 24,
+   "n": 30,
    "city": "Los Angeles",
    "code": "US",
    "region": "California"
   },
   {
-   "n": 24,
+   "n": 17,
    "city": "Santiago",
    "code": "CL",
    "region": "Santiago"
   },
   {
-   "n": 18,
+   "n": 10,
    "city": "Berlin",
    "code": "DE",
    "region": "Berlin"
   },
   {
-   "n": 11,
+   "n": 9,
    "city": "Paris",
    "code": "FR",
    "region": "Île-de-France"
@@ -396,17 +410,51 @@
  ],
  "errors": [
   {
-   "n": 15,
-   "at": "index-BqVoEnlT.js:1:669734",
+   "n": 16,
+   "at": "index-BqVoEnlT.js:1:775230",
    "env": [
     {
-     "n": 4,
-     "os": "android",
-     "browser": "samsung"
+     "n": 5,
+     "os": "ios",
+     "browser": "safari"
+    },
+    {
+     "n": 3,
+     "os": "windows",
+     "browser": "chrome"
     },
     {
      "n": 3,
      "os": "mac",
+     "browser": "safari"
+    },
+    {
+     "n": 2,
+     "os": "windows",
+     "browser": "firefox"
+    },
+    {
+     "n": 2,
+     "os": "windows",
+     "browser": "edge"
+    },
+    {
+     "n": 1,
+     "os": "mac",
+     "browser": "chrome"
+    }
+   ],
+   "msg": "RangeError: Maximum call stack size exceeded",
+   "last": "2026-11-30T09:40:36.728+01:00",
+   "sessions": 8
+  },
+  {
+   "n": 11,
+   "at": "index-BqVoEnlT.js:1:159305",
+   "env": [
+    {
+     "n": 3,
+     "os": "android",
      "browser": "chrome"
     },
     {
@@ -417,60 +465,36 @@
     {
      "n": 3,
      "os": "windows",
-     "browser": "edge"
-    },
-    {
-     "n": 2,
-     "os": "android",
-     "browser": "chrome"
-    }
-   ],
-   "msg": "TypeError: Cannot read properties of undefined (reading 'position')",
-   "last": "2026-10-30T20:41:47.792+01:00",
-   "sessions": 7
-  },
-  {
-   "n": 10,
-   "at": "index-BqVoEnlT.js:1:470376",
-   "env": [
-    {
-     "n": 4,
-     "os": "ios",
-     "browser": "safari"
-    },
-    {
-     "n": 3,
-     "os": "android",
-     "browser": "chrome"
-    },
-    {
-     "n": 2,
-     "os": "android",
      "browser": "edge"
     },
     {
      "n": 1,
      "os": "windows",
      "browser": "chrome"
+    },
+    {
+     "n": 1,
+     "os": "windows",
+     "browser": "firefox"
     }
    ],
-   "msg": "RangeError: Maximum call stack size exceeded",
-   "last": "2026-10-25T21:15:49.939+01:00",
+   "msg": "TypeError: Cannot read properties of undefined (reading 'position')",
+   "last": "2026-11-27T17:48:04.345+01:00",
    "sessions": 5
   },
   {
-   "n": 6,
-   "at": "index-BqVoEnlT.js:1:667834",
+   "n": 8,
+   "at": "index-BqVoEnlT.js:1:364854",
    "env": [
     {
-     "n": 3,
-     "os": "android",
-     "browser": "chrome"
+     "n": 6,
+     "os": "ios",
+     "browser": "safari"
     },
     {
-     "n": 2,
+     "n": 1,
      "os": "windows",
-     "browser": "edge"
+     "browser": "chrome"
     },
     {
      "n": 1,
@@ -479,176 +503,240 @@
     }
    ],
    "msg": "(promesa) AbortError: The play() request was interrupted",
-   "last": "2026-11-01T05:52:15.572+01:00",
-   "sessions": 4
+   "last": "2026-11-28T10:50:57.484+01:00",
+   "sessions": 5
   }
  ],
  "funnel": [
   {
-   "pc": 296,
-   "all": 661,
+   "pc": 329,
+   "all": 615,
    "round": 1,
-   "touch": 365
+   "touch": 286
   },
   {
-   "pc": 213,
-   "all": 456,
+   "pc": 244,
+   "all": 432,
    "round": 2,
-   "touch": 243
+   "touch": 188
   },
   {
-   "pc": 163,
-   "all": 332,
+   "pc": 164,
+   "all": 282,
    "round": 3,
-   "touch": 169
+   "touch": 118
   },
   {
-   "pc": 111,
-   "all": 214,
+   "pc": 116,
+   "all": 196,
    "round": 4,
-   "touch": 103
+   "touch": 80
   },
   {
-   "pc": 84,
-   "all": 142,
+   "pc": 85,
+   "all": 137,
    "round": 5,
-   "touch": 58
+   "touch": 52
   },
   {
-   "pc": 54,
-   "all": 93,
+   "pc": 57,
+   "all": 89,
    "round": 6,
-   "touch": 39
+   "touch": 32
   },
   {
-   "pc": 30,
-   "all": 48,
+   "pc": 39,
+   "all": 59,
    "round": 7,
-   "touch": 18
+   "touch": 20
   },
   {
-   "pc": 19,
-   "all": 32,
+   "pc": 26,
+   "all": 37,
    "round": 8,
-   "touch": 13
+   "touch": 11
   },
   {
-   "pc": 14,
-   "all": 19,
+   "pc": 18,
+   "all": 25,
    "round": 9,
-   "touch": 5
+   "touch": 7
   },
   {
-   "pc": 10,
-   "all": 13,
+   "pc": 8,
+   "all": 12,
    "round": 10,
-   "touch": 3
-  },
-  {
-   "pc": 7,
-   "all": 7,
-   "round": 11,
-   "touch": 0
+   "touch": 4
   },
   {
    "pc": 5,
-   "all": 5,
-   "round": 12,
-   "touch": 0
+   "all": 7,
+   "round": 11,
+   "touch": 2
   },
   {
-   "pc": 3,
-   "all": 3,
+   "pc": 4,
+   "all": 6,
+   "round": 12,
+   "touch": 2
+  },
+  {
+   "pc": 2,
+   "all": 4,
    "round": 13,
+   "touch": 2
+  },
+  {
+   "pc": 2,
+   "all": 3,
+   "round": 14,
+   "touch": 1
+  },
+  {
+   "pc": 1,
+   "all": 2,
+   "round": 15,
+   "touch": 1
+  },
+  {
+   "pc": 1,
+   "all": 2,
+   "round": 16,
+   "touch": 1
+  },
+  {
+   "pc": 1,
+   "all": 1,
+   "round": 17,
    "touch": 0
   },
   {
    "pc": 1,
    "all": 1,
-   "round": 14,
+   "round": 18,
+   "touch": 0
+  },
+  {
+   "pc": 1,
+   "all": 1,
+   "round": 19,
+   "touch": 0
+  },
+  {
+   "pc": 1,
+   "all": 1,
+   "round": 20,
    "touch": 0
   }
  ],
+ "origins": [
+  {
+   "go": 362,
+   "app": "",
+   "orig": "direct",
+   "ready": 486,
+   "played": 362,
+   "visits": 486
+  },
+  {
+   "go": 44,
+   "app": "ig",
+   "orig": "from_app",
+   "ready": 58,
+   "played": 44,
+   "visits": 58
+  },
+  {
+   "go": 0,
+   "app": "ig",
+   "orig": "in_app",
+   "ready": 0,
+   "played": 0,
+   "visits": 56
+  }
+ ],
  "quality": {
-  "0": 266,
-  "1": 160,
-  "2": 78,
-  "3": 75
+  "0": 246,
+  "1": 137,
+  "2": 94,
+  "3": 69
  },
  "screens": {
-  "pc-l": 74,
-  "pc-m": 142,
-  "pc-s": 59,
-  "phone": 278,
-  "tablet": 47
+  "pc-l": 69,
+  "pc-m": 153,
+  "pc-s": 61,
+  "phone": 271,
+  "tablet": 46
  },
  "summary": {
-  "games": 661,
+  "games": 615,
   "visits": 600,
-  "players": 167,
-  "games_pc": 296,
-  "secs_avg": 276,
+  "players": 157,
+  "games_pc": 329,
+  "secs_avg": 279,
   "sessions": 600,
-  "returning": 50,
-  "consent_no": 176,
-  "secs_total": 182724,
+  "returning": 45,
+  "consent_no": 184,
+  "secs_total": 171384,
   "test_games": 6,
-  "consent_yes": 245,
-  "games_touch": 365,
-  "left_no_play": 150,
-  "consent_unset": 179
+  "consent_yes": 226,
+  "games_touch": 286,
+  "left_no_play": 194,
+  "consent_unset": 190,
+  "visits_browser": 544,
+  "left_no_play_browser": 138
  },
  "browsers": {
-  "edge": 78,
-  "chrome": 248,
+  "edge": 77,
+  "chrome": 260,
   "safari": 169,
-  "firefox": 69,
-  "samsung": 36
+  "firefox": 59,
+  "samsung": 35
  },
  "tutorial": {
-  "done": 68,
-  "skip": 85,
-  "before": 66
+  "done": 57,
+  "skip": 67,
+  "before": 58
  },
  "countries": [
   {
-   "n": 428,
+   "n": 452,
    "code": "ES"
   },
   {
-   "n": 58,
+   "n": 47,
    "code": "AR"
   },
   {
-   "n": 37,
+   "n": 35,
    "code": "MX"
   },
   {
-   "n": 24,
-   "code": "CL"
-  },
-  {
-   "n": 24,
+   "n": 30,
    "code": "US"
   },
   {
-   "n": 18,
+   "n": 17,
+   "code": "CL"
+  },
+  {
+   "n": 10,
    "code": "DE"
   },
   {
-   "n": 11,
+   "n": 9,
    "code": "FR"
   }
  ],
  "installed": {
   "of": 600,
-  "yes": 38,
-  "touch_of": 325,
-  "touch_yes": 38
+  "yes": 43,
+  "touch_of": 317,
+  "touch_yes": 43
  },
  "platforms": {
-  "pc": 275,
-  "touch": 325
+  "pc": 283,
+  "touch": 317
  },
  "last_round": {
   "pc": 1,
@@ -657,76 +745,106 @@
  },
  "round_secs": [
   {
-   "n": 404,
-   "secs": 91,
+   "n": 388,
+   "secs": 90,
    "round": 1
   },
   {
-   "n": 294,
-   "secs": 89,
+   "n": 252,
+   "secs": 90,
    "round": 2
   },
   {
-   "n": 197,
+   "n": 176,
    "secs": 90,
    "round": 3
   },
   {
-   "n": 128,
-   "secs": 89,
+   "n": 122,
+   "secs": 91,
    "round": 4
   },
   {
-   "n": 82,
-   "secs": 95,
+   "n": 78,
+   "secs": 90,
    "round": 5
   },
   {
-   "n": 45,
-   "secs": 87,
+   "n": 53,
+   "secs": 89,
    "round": 6
   },
   {
-   "n": 31,
-   "secs": 95,
+   "n": 33,
+   "secs": 96,
    "round": 7
   },
   {
-   "n": 18,
-   "secs": 97,
+   "n": 21,
+   "secs": 89,
    "round": 8
   },
   {
-   "n": 12,
-   "secs": 82,
+   "n": 8,
+   "secs": 101,
    "round": 9
   },
   {
    "n": 7,
-   "secs": 98,
+   "secs": 95,
    "round": 10
   },
   {
-   "n": 5,
-   "secs": 96,
+   "n": 6,
+   "secs": 92,
    "round": 11
+  },
+  {
+   "n": 4,
+   "secs": 76,
+   "round": 12
   },
   {
    "n": 3,
    "secs": 70,
-   "round": 12
+   "round": 13
+  },
+  {
+   "n": 2,
+   "secs": 95,
+   "round": 14
+  },
+  {
+   "n": 2,
+   "secs": 91,
+   "round": 15
   },
   {
    "n": 1,
-   "secs": 76,
-   "round": 13
+   "secs": 57,
+   "round": 16
+  },
+  {
+   "n": 1,
+   "secs": 103,
+   "round": 17
+  },
+  {
+   "n": 1,
+   "secs": 72,
+   "round": 18
+  },
+  {
+   "n": 1,
+   "secs": 89,
+   "round": 19
   }
  ],
  "tutorial_step": {
-  "1": 27,
-  "2": 18,
-  "3": 14,
-  "4": 26
+  "1": 18,
+  "2": 17,
+  "3": 20,
+  "4": 12
  },
- "film_skip_secs": 10
+ "film_skip_secs": 9
 }

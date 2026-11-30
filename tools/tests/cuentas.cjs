@@ -151,11 +151,11 @@ const clickSave=async(p,phone)=>{const nav=p.waitForNavigation({timeout:60000});
   await clickSave(p,false);
   // back from Google
   ok(await waitScr(p,'nick'),'back from Google: the nickname screen over the menu');
-  let st=await p.evaluate(()=>({url:location.search,pend:JSON.parse(localStorage.getItem('heads_pending_run')||'null'),go:localStorage.getItem('heads_auth_go'),sess:!!localStorage.getItem('heads-auth'),redir:sessionStorage.getItem('__redirectTo'),state:__T&&__T.state,menu:!document.getElementById('menu').hidden,lp:document.getElementById('langPick').hidden}));
+  let st=await p.evaluate(()=>({url:location.search,pend:JSON.parse(localStorage.getItem('heads_pending_run')||'null'),go:localStorage.getItem('heads_auth_go'),sess:!!localStorage.getItem('heads-auth'),redir:sessionStorage.getItem('__redirectTo'),state:__T&&__T.state,menu:!document.getElementById('menu').hidden,lp:!document.getElementById('langPick')}));
   ok(st.url===''&&!st.go&&st.sess,'the address is cleaned (no ?code=), the session kept on the device',st);
   ok(st.redir===BASE+'/test.html','redirectTo built from location (origin + path), no fixed domain',st.redir);
   ok(st.pend&&st.pend.score===4321&&st.pend.round===1&&typeof st.pend.token==='string'&&st.pend.plat==='pc'&&st.pend.lang==='es'&&st.pend.stats&&st.pend.stats.kills===0&&st.pend.secs===640,'the run waited on the device: token, score, round, stats, game clock',st.pend);
-  ok(st.menu&&st.state==='menu'&&st.lp,'over the menu, no language picker again',st);
+  ok(st.menu&&st.state==='menu'&&st.lp,'over the menu, no language picker (v103: there is none)',st);
   let A=await scr(p);
   ok(A.t==='ELIGE TU APODO'&&/único y no se puede cambiar/.test(A.txt)&&A.go==='GUARDAR'&&A.no==='AHORA NO'&&A.inside&&!A.cut,'nickname screen: title, text, GUARDAR / AHORA NO, on screen, nothing cut',A);
   const rules=await p.evaluate(()=>[...document.querySelectorAll('#acNick .acRules a')].map(a=>[a.textContent,a.getAttribute('href'),a.target]));

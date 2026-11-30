@@ -14,23 +14,20 @@ window.TRH=function(h){const I=window.I18N;return I.lang==='en'&&I.H[h]!==undefi
   window.I18N.apply=()=>{if(window.I18N.lang!=='en')return;document.title=TR(document.title);trEl(document.body);};
   new MutationObserver(ms=>{if(window.I18N.lang!=='en')return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else for(const n of m.addedNodes){if(n.nodeType===3)trNode(n);else trEl(n);}}})
     .observe(document.documentElement,{subtree:true,childList:true,characterData:true});})();
-// language first: the picker shows on every load (last choice highlighted, Enter keeps it); the menu waits for it
+// language (v103): no picker any more. The launch numbers showed ~130 people leaving on the ES / EN screen before they saw the menu, so the game
+// starts straight away in the last language chosen on this device or, the first time, the phone's own (Spanish only for a Spanish phone,
+// English for everyone else). ES / EN on the menu (#langTog) still changes it (it reloads). The menu stays silent until the first touch:
+// browsers allow no sound before a user gesture, and that gesture used to be the tap on the picker (public/menusfx.js starts on any gesture).
 window.LANG_READY=new Promise(res=>{
-  const ls=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},ss=k=>{try{return sessionStorage.getItem(k);}catch(e){return null;}};
+  const ls=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
   const saved=ls('heads_lang'),def=saved||((navigator.language||'es').toLowerCase().startsWith('es')?'es':'en');
   const choose=l=>{window.I18N.lang=l;document.documentElement.lang=l;try{localStorage.setItem('heads_lang',l);}catch(e){}
     if(window.buildMenuText)buildMenuText(l==='en'?window.I18N.MENU_EN:MENU_TXT);window.I18N.apply();
     for(const t of document.querySelectorAll('#langTog button'))t.classList.toggle('on',t.dataset.l===l);res(l);};
   const start=()=>{
     for(const t of document.querySelectorAll('#langTog button'))t.onclick=()=>{if(t.dataset.l===window.I18N.lang)return;try{localStorage.setItem('heads_lang',t.dataset.l);sessionStorage.setItem('heads_lang_skip','1');}catch(e){}location.reload();};
-    if(ss('heads_lang_skip')||window.__lang){try{sessionStorage.removeItem('heads_lang_skip');}catch(e){}choose(window.__lang||def);return;}
-    const el=document.getElementById('langPick'),bs=[...el.querySelectorAll('button')];let cur=bs.findIndex(x=>x.dataset.l===def);if(cur<0)cur=0;
-    const sel=i=>{cur=(i+bs.length)%bs.length;bs.forEach((x,j)=>x.classList.toggle('sel',j===cur));};sel(cur);el.hidden=false;
-    const done=l=>{document.removeEventListener('keydown',kd,true);el.classList.add('out');setTimeout(()=>el.hidden=true,400);choose(l);};
-    const kd=e=>{if(['ArrowLeft','ArrowRight','KeyA','KeyD','Tab'].includes(e.code)){e.preventDefault();e.stopPropagation();sel(cur+(e.code==='ArrowLeft'||e.code==='KeyA'?-1:1));}
-      else if(['Enter','NumpadEnter','Space'].includes(e.code)){e.preventDefault();e.stopPropagation();done(bs[cur].dataset.l);}
-      else if(e.code==='Digit1'||e.code==='KeyE'&&false){done('es');}};
-    document.addEventListener('keydown',kd,true);bs.forEach((x,j)=>{x.onmouseenter=()=>sel(j);x.onclick=()=>done(x.dataset.l);});};
+    try{sessionStorage.removeItem('heads_lang_skip');}catch(e){} // «this load comes from ES / EN or from Google»: only the tests still read it (window.__lang)
+    choose(window.__lang||def);};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();});
 // ---- start menu text (v46): every label lives here so the menu can be translated; '*' marks the gold lines ----
 const MENU_TXT={mov:'MOVIMIENTO',ver:'VERTICAL',rat:'RATÓN',acc:'ACCIONES',uti:'UTILIDADES',prop:'PROPULSORES',

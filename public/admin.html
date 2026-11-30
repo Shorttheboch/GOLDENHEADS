@@ -198,7 +198,8 @@ const country=c=>c==='??'||!c?'Desconocido':(REG&&(()=>{try{return REG.of(c);}ca
 const NAMES={os:{ios:'iPhone / iPad',android:'Android',windows:'Windows',mac:'Mac',linux:'Linux',other:'Otro','?':'Desconocido'},
   br:{chrome:'Chrome',safari:'Safari',firefox:'Firefox',edge:'Edge',samsung:'Samsung Internet',opera:'Opera',other:'Otro','?':'Desconocido'},
   scr:{phone:'Móvil',tablet:'Tableta','pc-s':'PC pequeño (< 1366 px)','pc-m':'PC (1366–1920 px)','pc-l':'PC grande (> 1920 px)','?':'Desconocido'},
-  lang:{es:'Español',en:'Inglés','?':'Desconocido'},plat:{pc:'PC',touch:'Móvil','?':'Desconocido'},
+  lang:{es:'Español',en:'Inglés','?':'Sin elegir (antes de la v103)'},
+  app:{ig:'Instagram',fb:'Facebook',ms:'Messenger',th:'Threads',tt:'TikTok'},plat:{pc:'PC',touch:'Móvil','?':'Desconocido'},
   film:{watched:'Vista entera',skipped:'Saltada',left:'Se fue durante la película',error:'No se pudo ver',none:'Sin película'},
   tut:{done:'Completo',skip:'Saltado',before:'Ya visto antes',none:'No salió'}};
 const nm=(k,v)=>(NAMES[k]&&NAMES[k][v])||v;
@@ -222,9 +223,16 @@ function render(d){
       kpi(N(s.visits),'visitas'),kpi(N(s.sessions),'jugadores (sesiones)'),kpi(N(s.players),'únicos con permiso',s.visits?P(s.consent_yes,s.visits)+' aceptan':''),
       kpi(N(s.returning),'vuelven otro día',s.players?P(s.returning,s.players)+' de los únicos':''),kpi(N(s.games),'partidas',both?`PC ${N(s.games_pc)} · móvil ${N(s.games_touch)}`:''),
       kpi(s.visits?(s.games/s.visits).toLocaleString('es-ES',{maximumFractionDigits:2}):'—','partidas por visita'),
-      kpi(dur(s.secs_total),'tiempo jugado total'),kpi(dur(s.secs_avg),'por partida (media)'),kpi(P(s.left_no_play,s.visits),'se va sin jugar',N(s.left_no_play)+' visitas')].join('')}</div>`+
+      kpi(dur(s.secs_total),'tiempo jugado total'),kpi(dur(s.secs_avg),'por partida (media)'),(s.visits_browser!=null?kpi(P(s.left_no_play_browser,s.visits_browser),'se va sin jugar',N(s.left_no_play_browser)+' de '+N(s.visits_browser)+' visitas en navegador'):kpi(P(s.left_no_play,s.visits),'se va sin jugar',N(s.left_no_play)+' visitas'))].join('')}</div>`+
     (daily.length>1?`<h3>Por día</h3>${legend([['var(--pc)','Visitas'],['var(--mo)','Partidas']])}<div class="days" role="img" aria-label="Visitas y partidas por día">${daily.map(x=>`<div title="${esc(day(x.day))}: ${N(x.visits)} visitas · ${N(x.games)} partidas"><i style="height:${pct(x.visits,dmax)}%"></i><i class="g" style="height:${pct(x.games,dmax)}%"></i></div>`).join('')}</div><div class="daysx"><span>${esc(day(daily[0].day))}</span><span>máx. ${N(dmax)}</span><span>${esc(day(daily[daily.length-1].day))}</span></div>`:'')+
     `<p class="note">Respuestas a la pregunta: sí ${N(s.consent_yes)} · no ${N(s.consent_no)} · sin responder ${N(s.consent_unset)}. Partidas de prueba (<code>?ronda=N</code> y vistas previas de Netlify) fuera de todas las cifras: ${N(s.test_games)}.</p>`,true));
+  // De dónde llegan (v103): the «play in your browser» screen inside Instagram & co. apart from the real browser
+  const O=d.origins||[];
+  if(O.length){const lab=o=>o.orig==='direct'?'Enlace directo o icono instalado':o.orig==='from_app'?'Navegador, llegando desde '+nm('app',o.app):'Dentro de '+nm('app',o.app)+' · pantalla «Juega en tu navegador»';
+    const fa=O.filter(o=>o.orig==='from_app').reduce((a,o)=>a+o.visits,0),ia=O.filter(o=>o.orig==='in_app').reduce((a,o)=>a+o.visits,0);
+    out.push(sec('De dónde llegan','Visitas por origen. Dentro de Instagram y compañía no se puede jugar: allí solo sale la pantalla que manda al navegador, así que «se va sin jugar» del resumen cuenta solo las visitas en un navegador.',
+      `<div class="tblw"><table class="tbl"><thead><tr><th>Origen</th><th class="n">Visitas</th><th class="n hide-s">JUGAR listo</th><th class="n">Pulsan JUGAR</th><th class="n">Juegan</th></tr></thead><tbody>${O.map(o=>`<tr><td>${esc(lab(o))}</td><td class="n">${N(o.visits)}</td><td class="n hide-s">${N(o.ready)}</td><td class="n">${N(o.go)} <small>${P(o.go,o.visits)}</small></td><td class="n">${N(o.played)} <small>${P(o.played,o.visits)}</small></td></tr>`).join('')}</tbody></table></div>`+
+      (ia?`<p class="note">De ${N(ia)} visitas dentro de las apps, ${N(fa)} llegan después al navegador (${P(fa,ia)}; aproximado: no todas vienen de la misma visita).</p>`:''),true));}
   // Hasta dónde llegan
   const F=d.funnel||[],f1=F[0]||{all:0,pc:0,touch:0},RS={};for(const r of d.round_secs||[])RS[r.round]=r;
   const lr=d.last_round||{};

@@ -102,6 +102,17 @@ const hex=n=>{let s='';for(let i=0;i<n;i++)s+='0123456789abcdef'[Math.random()*1
     s=stats('30d','all');ok(s.summary.visits===4,'30 days leaves out the visit of 40 days ago',s.summary);
     s=stats('7d','all');ok(s.summary.visits===4&&s.summary.returning===1,'7 days',s.summary);
     s=stats('today','all');ok(s.summary.visits<=4,'today runs',s.summary);
+    // v103: where the visits came from. E: inside Instagram (the «play in your browser» screen, nothing can start there); F: the browser reached
+    // from Instagram, plays (a quit). The browser-only «left without playing» leaves E out.
+    const E='9'.repeat(23)+'1',Fs='9'.repeat(23)+'2';
+    insert([{...base,at:ago(0.3),kind:'visit',session_id:E,platform:'touch',os:'ios',browser:'other',data:{scr:'phone',inst:false,go:false,ready:false,consent:'unset',iab:'ig'}},
+            {...base,at:ago(0.2),kind:'visit',session_id:Fs,platform:'touch',os:'ios',browser:'safari',data:{scr:'phone',inst:false,go:true,ready:true,consent:'unset',nav:'ig'}},
+            {...base,at:ago(0.1),kind:'quit',session_id:Fs,platform:'touch',os:'ios',browser:'safari',game:1,round:1,secs:30,data:{score:10}}]);
+    s=stats('all','all');S=s.summary;
+    const og=k=>s.origins.find(o=>o.orig===k)||{};
+    ok(S.visits===7&&S.visits_browser===6&&S.left_no_play===3&&S.left_no_play_browser===2,'v103: «left without playing» in a real browser leaves the Instagram screen out',S);
+    ok(og('in_app').visits===1&&og('in_app').app==='ig'&&og('in_app').played===0&&og('in_app').ready===0&&og('from_app').visits===1&&og('from_app').played===1&&og('from_app').go===1
+       &&og('direct').visits===5&&og('direct').played===3&&s.origins[0].orig==='direct','v103: visits by origin (direct first), with JUGAR ready, pressed and played',s.origins);
     psql('truncate public.events');
     s=stats('all','all');ok(s.summary.visits===0&&s.funnel.length===0&&s.summary.secs_avg===null&&Array.isArray(s.errors),'empty table: zeros and empty lists',s.summary);
 
@@ -128,8 +139,9 @@ function fakeMonth(now){
     const os=touch?(rnd()<0.45?'ios':'android'):(rnd()<0.8?'windows':'mac'),browser=os==='ios'?'safari':os==='mac'?(rnd()<0.5?'safari':'chrome'):pick(['chrome','chrome','chrome','edge','firefox','samsung'].filter(b=>touch||b!=='samsung'));
     const consent=rnd()<0.4?'yes':rnd()<0.5?'no':'unset';let pid=null;if(consent==='yes'){if(players.length&&rnd()<0.35)pid=pick(players);else{pid=hex(24);players.push(pid);}}
     const e={version:'v81',session_id:sid,player_id:pid,platform:touch?'touch':'pc',os,browser,lang:rnd()<0.8?'es':'en',country,region,city};
-    const play=rnd()<0.72,film=play?(rnd()<0.6?'skipped':'watched'):undefined;
-    out.push({...e,at:new Date(t).toISOString(),kind:'visit',data:{scr:touch?(rnd()<0.85?'phone':'tablet'):pick(['pc-s','pc-m','pc-m','pc-l']),blang:'es',inst:touch&&rnd()<0.12,go:play,ready:true,load:Math.round((touch?7000:4000)*(0.6+rnd()*1.6)),consent,...(film?{film,...(film==='skipped'?{filmS:Math.floor(rnd()*20)}:{})}:{})}});
+    const via=touch&&rnd()<0.35?(rnd()<0.55?'in':'from'):null; // v103: some come through Instagram (inside it nobody can play)
+    const play=via!=='in'&&rnd()<0.72,film=play?(rnd()<0.6?'skipped':'watched'):undefined;
+    out.push({...e,at:new Date(t).toISOString(),kind:'visit',data:{scr:touch?(rnd()<0.85?'phone':'tablet'):pick(['pc-s','pc-m','pc-m','pc-l']),blang:'es',inst:touch&&rnd()<0.12,go:play,ready:via!=='in',...(via==='in'?{iab:'ig'}:via==='from'?{nav:'ig'}:{}),load:Math.round((touch?7000:4000)*(0.6+rnd()*1.6)),consent,...(film?{film,...(film==='skipped'?{filmS:Math.floor(rnd()*20)}:{})}:{})}});
     if(!play)continue;
     const n=1+Math.floor(rnd()*rnd()*4);let at=t+40e3;
     for(let g=1;g<=n;g++){

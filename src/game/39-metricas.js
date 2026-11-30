@@ -11,7 +11,7 @@
 // Consent, Santi's option B: the start menu asks once (#mtAsk in index.html, look in src/styles/10-metricas.css). YES = a random anonymous player id is kept in
 // localStorage (heads_pid) so returning players can be counted. NO or no answer = the same anonymous events, and nothing on the device but the answer (heads_stats).
 // Off on localhost / file: (the RANK rule of 26-ranking.js) and in test builds (window.__noMetrics, tools/test-hooks.json). Nothing runs per frame; it never throws.
-const MT_VER='v102';   // the game version each event carries (it stayed at v81 until v102)
+const MT_VER='v103';   // the game version each event carries (it stayed at v81 until v102)
 const MT={on:/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&!window.__noMetrics,
   sid:mtId(),pid:null,cs:'unset',visit:false,go:false,ready:null,film:null,g:0,gm:null,quitK:'',err:[],errK:new Set(),env:null};
 function mtId(){try{const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');}
@@ -27,7 +27,7 @@ MT.env=(()=>{try{const ua=navigator.userAgent||'',W=Math.max(screen.width,screen
   const br=/Edg(e|A|iOS)?\//.test(ua)?'edge':/OPR\/|OPT\/|Opera/.test(ua)?'opera':/SamsungBrowser/.test(ua)?'samsung':/Firefox\/|FxiOS/.test(ua)?'firefox':/CriOS|Chrome\/|Chromium/.test(ua)?'chrome':/Safari\//.test(ua)?'safari':'other';
   return {os,br,scr:isTouch?(H<500?'phone':'tablet'):(W<1366?'pc-s':W<=1920?'pc-m':'pc-l'),bl:(navigator.language||'').slice(0,2).toLowerCase()};}
  catch(_){return {os:'other',br:'other',scr:isTouch?'phone':'pc-m',bl:''};}})();
-function mtBase(kind){const e={kind,sid:MT.sid,ver:MT_VER,plat:isTouch?'touch':'pc',os:MT.env.os,br:MT.env.br,lang:window.I18N&&I18N.lang==='en'?'en':'es'};
+function mtBase(kind){const e={kind,sid:MT.sid,ver:MT_VER,plat:isTouch?'touch':'pc',os:MT.env.os,br:MT.env.br,lang:window.I18N&&(I18N.lang==='en'||I18N.lang==='es')?I18N.lang:undefined}; // v103: no language yet = none sent (it used to say 'es')
   if(MT.pid)e.pid=MT.pid;if(RONDA.n)e.test=true;return e;}
 // one request for everything pending (the errors ride along); page hide uses sendBeacon, the rest fetch with keepalive. Never throws, never waits.
 function mtSend(list,beacon){if(!MT.on)return;

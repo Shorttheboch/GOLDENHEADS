@@ -10,7 +10,7 @@
 import type { Env } from "./lib.ts";
 
 // the paths, under any folder (the game is at /headsrescue/, but nothing here depends on it)
-export const MEDIA = /\/assets\/(opening\.mp4|music\/[A-Za-z0-9_-]+\.mp3)$/;
+export const MEDIA = /\/assets\/(opening(?:_mobile)?\.mp4|music\/[A-Za-z0-9_-]+\.mp3)$/; // v104: + the phone film
 
 // sizes per assets folder, read once per isolate (only the values are kept: never a promise shared between requests)
 const SIZES = new Map<string, Record<string, number>>();

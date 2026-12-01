@@ -261,6 +261,7 @@ let IPN=0;const nip=()=>'198.51.100.'+(++IPN);
    const F=A.FILM,M=async(p,range,o={})=>{const r=await fn(new Request('https://x'+p,{method:o.method||'GET',headers:range?{range}:{}}),ctx());const b=new Uint8Array(await r.arrayBuffer());return {r,b};};
    const eq=(b,a,z)=>b.length===z-a+1&&b.every((v,i)=>v===F[a+i]);
    let m=await M('/headsrescue/assets/opening.mp4','bytes=0-1');ok(m.r.status===206&&m.r.headers.get('content-range')==='bytes 0-1/100000'&&m.r.headers.get('content-length')==='2'&&eq(m.b,0,1)&&m.r.headers.get('accept-ranges')==='bytes'&&m.r.headers.get('content-type')==='video/mp4','the film, bytes=0-1 -> 206 Partial Content, 2 bytes, Content-Range of the whole size',[...m.r.headers]);
+   m=await M('/headsrescue/assets/opening_mobile.mp4','bytes=0-1');ok(m.r.status===206&&/^bytes 0-1\//.test(m.r.headers.get('content-range')||''),'v104: the phone film goes through the Worker too -> 206',m.r.headers.get('content-range'));
    m=await M('/headsrescue/assets/opening.mp4','bytes=31000-65999');ok(m.r.status===206&&eq(m.b,31000,65999),'a range in the middle (across chunks): the right bytes',m.b.length);
    m=await M('/headsrescue/assets/music/game.mp3','bytes=99000-');ok(m.r.status===206&&eq(m.b,99000,99999)&&m.r.headers.get('content-type')==='audio/mpeg','the music, open-ended range',m.b.length);
    m=await M('/headsrescue/assets/music/game.mp3','bytes=-10');ok(m.r.status===206&&eq(m.b,99990,99999),'the last 10 bytes',m.b.length);

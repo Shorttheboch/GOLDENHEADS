@@ -36,7 +36,7 @@ function makeEnv(){const cfg=wranglerConfig(),rl={};
   // (assets.noSizes = no media.json), answered like Cloudflare's: 200, whole file, no Content-Length the Worker can read
   const assets={calls:[],noSizes:false,FILM:Uint8Array.from({length:100000},(_,i)=>(i*7+3)%251),fetch:async req=>{const p=new URL(req.url).pathname;assets.calls.push(req.url);
     if(p.endsWith('/assets/media.json'))return assets.noSizes?new Response('404 not found',{status:404}):new Response(JSON.stringify({'opening.mp4':assets.FILM.length,'music/game.mp3':assets.FILM.length}),{headers:{'content-type':'application/json'}});
-    if(/\/assets\/(opening\.mp4|music\/[\w-]+\.mp3)$/.test(p))return new Response(req.method==='HEAD'?null:new Blob([assets.FILM]).stream(),{status:200,headers:{'content-type':p.endsWith('.mp4')?'video/mp4':'audio/mpeg',etag:'"film"'}});
+    if(/\/assets\/(opening(?:_mobile)?\.mp4|music\/[\w-]+\.mp3)$/.test(p))return new Response(req.method==='HEAD'?null:new Blob([assets.FILM]).stream(),{status:200,headers:{'content-type':p.endsWith('.mp4')?'video/mp4':'audio/mpeg',etag:'"film"'}});
     return new Response('<!doctype html>asset '+p,{status:200,headers:{'content-type':'text/html'}});}};
   return {cfg,env:{PROD_HOSTS:cfg.vars.PROD_HOSTS,ASSETS:assets,...rl}};}
 

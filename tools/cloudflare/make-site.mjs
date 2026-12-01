@@ -62,7 +62,7 @@ export const REDIRECTS = `# HEADS · Rescate Dorado on Cloudflare (v85): written
 // the same files as MEDIA in worker/media.ts: assets/opening.mp4 and assets/music/*.mp3 (path inside assets/ -> bytes)
 export function mediaSizes(assets) {
   const out = {}, add = rel => { const f = path.join(assets, rel); if (fs.existsSync(f)) out[rel] = fs.statSync(f).size; };
-  add('opening.mp4');
+  add('opening.mp4');add('opening_mobile.mp4'); // v104: the phone film
   const mu = path.join(assets, 'music');
   if (fs.existsSync(mu)) for (const f of fs.readdirSync(mu).sort()) if (/^[A-Za-z0-9_-]+\.mp3$/.test(f)) add('music/' + f);
   return out;

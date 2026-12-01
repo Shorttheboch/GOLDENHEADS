@@ -11,7 +11,7 @@
 // Consent, Santi's option B: the start menu asks once (#mtAsk in index.html, look in src/styles/10-metricas.css). YES = a random anonymous player id is kept in
 // localStorage (heads_pid) so returning players can be counted. NO or no answer = the same anonymous events, and nothing on the device but the answer (heads_stats).
 // Off on localhost / file: (the RANK rule of 26-ranking.js) and in test builds (window.__noMetrics, tools/test-hooks.json). Nothing runs per frame; it never throws.
-const MT_VER='v103';   // the game version each event carries (it stayed at v81 until v102)
+const MT_VER='v104';   // the game version each event carries (it stayed at v81 until v102)
 const MT={on:/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&!window.__noMetrics,
   sid:mtId(),pid:null,cs:'unset',visit:false,go:false,ready:null,film:null,g:0,gm:null,quitK:'',err:[],errK:new Set(),env:null};
 function mtId(){try{const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');}
@@ -40,15 +40,20 @@ function mtSend(list,beacon){if(!MT.on)return;
  if(MT.ready===null){const mo=new MutationObserver(()=>{f();if(MT.ready!==null)mo.disconnect();});mo.observe(pl,{attributes:true,attributeFilter:['disabled']});}
  pl.addEventListener('click',()=>{MT.go=true;});}
 // how the film went, read when the first game starts (27-opening.js calls the game's start right from the film's end, while the video still has its src)
+// v104: also whether it ever showed a picture (filmF: ms from play() to the first frame, -1 = none), how often it waited for data (filmW),
+// and two new outcomes: 'stuck' (no picture in 10 s or stuck 7 s: it went on to the game by itself) and 'black' (skipped before any picture).
 function mtFilm(){const v=$('opVid');if(!v||!v.getAttribute('src'))return {film:'none'};
-  const c=v.currentTime||0,d=v.duration||30;
-  if(v.error||(v.paused&&!v.ended&&c<0.1))return {film:'error'};
-  return v.ended||c>=d-0.6?{film:'watched'}:{film:'skipped',filmS:Math.round(c)};}
+  const c=v.currentTime||0,d=v.duration||35,o=window.OPF||{},x=o.t0?{filmF:o.first,filmW:o.waits}:{};
+  if(o.stuck)return {film:'stuck',filmS:Math.round(c),...x};
+  if(v.error)return {film:'error',...x};
+  if(o.t0&&o.first<0)return {film:'black',filmS:Math.round((performance.now()-o.t0)/1000),...x};
+  if(v.paused&&!v.ended&&c<0.1)return {film:'error',...x};
+  return v.ended||c>=d-0.6?{film:'watched',...x}:{film:'skipped',filmS:Math.round(c),...x};}
 function mtVisit(){if(MT.visit)return null;MT.visit=true;
   const e=Object.assign(mtBase('visit'),{scr:MT.env.scr,blang:MT.env.bl,inst:instInstalled(),iab:window.HEADS_INAPP||null,nav:window.HEADS_NAV_FROM||null,go:MT.go,ready:MT.ready!==null,consent:MT.cs});
   if(MT.ready!==null)e.load=Math.round(MT.ready);
   if(MT.film)Object.assign(e,MT.film);
-  else if(MT.go&&!$('opening').hidden)Object.assign(e,{film:'left',filmS:Math.round($('opVid').currentTime||0)}); // the page goes away during the film
+  else if(MT.go&&!$('opening').hidden){const o=window.OPF||{};Object.assign(e,{film:o.t0&&o.first<0?'left_black':'left',filmS:Math.round($('opVid').currentTime||0)},o.t0?{filmF:o.first,filmW:o.waits}:{});} // the page goes away during the film
   return e;}
 // ---- one game: reset() (24-game-state.js) -> mtStart, startWave -> mtRound, the phone tutorial -> mtTut, the quality loop -> mtFps, endGame -> mtEnd ----
 function mtStart(){if(!MT.on)return;MT.g++;MT.quitK='';MT.go=true; // (a game starting = JUGAR was pressed: 27-opening.js may start it inside the same click, before the listener above runs)

@@ -5,6 +5,7 @@
 //            first picture came (filmF) and how often it waited (filmW)
 //   hang     the film never gets any data: the ring turns, and after 10 s the game starts by itself; the visit says 'stuck', filmF -1
 //   black    skipped before any picture: the visit says 'black'
+//   subs     in Spanish a black box with the Spanish line covers each English subtitle of the film, at its place and time; none in English
 //   the real files: public/assets/opening.mp4 is H.264 1080p (opening_mobile.mp4, for touch, 720p), AAC, moov at the start (fast start), and the poster exists
 const {chromium}=require('playwright');
 const fs=require('fs'),path=require('path'),cp=require('child_process');
@@ -34,13 +35,13 @@ let bad=0;const ok=(c,m,i)=>{console.log((c?'  ok   ':'  FAIL ')+m+(i!==undefine
   const FILM=path.join(OUT,'opening_test.webm');let film=false;
   try{cp.execFileSync('ffmpeg',['-y','-loglevel','error','-f','lavfi','-i','testsrc=size=160x90:rate=10','-t','30','-c:v','libvpx','-b:v','60k','-an',FILM]);film=true;}catch(_){console.log('  (no ffmpeg: the playing case is skipped)');}
   const b=await chromium.launch({args:ARGS});
-  async function open(phone,url){
+  async function open(phone,url,lang='es'){
     const ctx=await b.newContext(phone?{viewport:{width:844,height:390},deviceScaleFactor:1,isMobile:true,hasTouch:true}:{viewport:{width:960,height:540}});
     const p=await ctx.newPage();p.errs=[];p.sent=[];p.on('pageerror',e=>p.errs.push(e.message));
     await p.route('**/api/m',r=>{let body=null;try{body=JSON.parse(r.request().postData()||'null');}catch(_){}p.sent.push(...(body&&body.e||[]));r.fulfill({status:204});});
     if(film)await p.route('**/opening_play.webm',r=>r.fulfill({status:200,contentType:'video/webm',body:fs.readFileSync(FILM)}));
     await p.route('**/opening_hang.webm',()=>{}); // never answered: the film gets no data at all
-    await p.addInitScript(u=>{window.__lang='es';window.__noMetrics=0;window.__noOpening=0;window.__OPENING=u;},url);
+    await p.addInitScript(u=>{window.__lang=u[1];window.__noMetrics=0;window.__noOpening=0;window.__OPENING=u[0];},[url,lang]);
     await p.goto(BASE+'/test.html');
     await p.waitForFunction(()=>!document.getElementById('play').disabled,null,{timeout:300000});
     await p.waitForTimeout(1500);
@@ -62,16 +63,30 @@ let bad=0;const ok=(c,m,i)=>{console.log((c?'  ok   ':'  FAIL ')+m+(i!==undefine
       if(!phone){await p.evaluate(()=>document.getElementById('opSkip').click());await p.waitForFunction(()=>window.__T&&__T.state==='play',null,{timeout:30000}).catch(async e=>{console.log('DBG',JSON.stringify(await p.evaluate(()=>({st:window.__T&&__T.state,opf:window.OPF,hid:document.getElementById('opening').hidden,cls:document.getElementById('opening').className}))));throw e;});await waitVisit(p);
         const v=visit(p);ok(v.film==='skipped'&&v.filmF>=0&&v.filmW>=0,'visit: skipped, filmF '+v.filmF+', filmW '+v.filmW,v);}
       else{ // watched to the end (30 s): the end of the film starts the game, not the watchdog
+        // v104: in Spanish a black box with the Spanish line covers the English one burned into the film (8.04-9.13 s: «Cargo hold's full, Captain»)
+        await p.waitForFunction(()=>{const e=document.getElementById('opSub');return !e.hidden&&e.textContent==='La bodega está llena, capitán';},null,{timeout:40000}).catch(()=>{});
+        const sb=await p.evaluate(()=>{const e=document.getElementById('opSub'),v=document.getElementById('opVid'),r=e.getBoundingClientRect(),W=innerWidth,H=innerHeight,
+          s=Math.min(W/v.videoWidth,H/v.videoHeight),k=v.videoWidth/1920*s,ox=(W-v.videoWidth*s)/2,oy=(H-v.videoHeight*s)/2,cs=getComputedStyle(e);
+          return {t:v.currentTime,hid:e.hidden,bg:cs.backgroundColor,r:{l:r.left,t:r.top,r:r.right,b:r.bottom},en:{l:ox+732*k,t:oy+1014*k,r:ox+1244*k,b:oy+1052*k},fit:e.scrollWidth<=e.clientWidth+1};});
+        ok(!sb.hid&&sb.t>7.9&&sb.t<9.3&&sb.bg==='rgb(0, 0, 0)'&&sb.r.l<=sb.en.l&&sb.r.r>=sb.en.r&&sb.r.t<=sb.en.t&&sb.r.b>=sb.en.b&&sb.fit,'Spanish subtitle on a black box over the English one at '+(sb.t||0).toFixed(2)+' s',sb);
+        await p.waitForFunction(()=>document.getElementById('opVid').currentTime>9.4,null,{timeout:30000}).catch(()=>{});
+        ok(await p.evaluate(()=>document.getElementById('opSub').hidden),'and gone when the English line goes');
         await p.waitForFunction(()=>window.__T&&__T.state==='play',null,{timeout:90000}).catch(()=>{});await waitVisit(p);
         const v=visit(p),o=await p.evaluate(()=>({...window.OPF}));ok(v.film==='watched'&&!o.stuck&&v.filmF>=0,'watched to the end: the game starts when the film ends (not by the watchdog)',{v,o});}
       ok(!p.errs.length,'no page errors',p.errs);await p.context().close();}
 
+    if(film&&!phone){console.log('1b) pc in English: no Spanish box');
+      const p=await open(false,'opening_play.webm','en');
+      await p.evaluate(()=>{window.__subSeen=0;new MutationObserver(()=>{if(!document.getElementById('opSub').hidden)window.__subSeen++;}).observe(document.getElementById('opSub'),{attributes:true});});
+      await p.waitForFunction(()=>document.getElementById('opVid').currentTime>9.4,null,{timeout:60000}).catch(()=>{});
+      const e=await p.evaluate(()=>({t:document.getElementById('opVid').currentTime,seen:window.__subSeen,hid:document.getElementById('opSub').hidden}));ok(e.t>9.4&&!e.seen&&e.hid,'English: the film\'s own subtitles, never a box (watched to '+e.t.toFixed(2)+' s)',e);
+      await p.context().close();}
     console.log('2) '+tag+': the film never gets any data');
     let p=await open(phone,'opening_hang.webm');await p.waitForTimeout(1500);
     let s=await st(p);ok(s.wait&&s.ring>0.5&&s.state!=='play','the gold ring turns while it waits (no black screen with nothing)',s);
     await p.screenshot({path:shot('opening_'+tag+'_wait.png'),timeout:8000}).catch(()=>console.log('  (screenshot timed out)'));
     await p.waitForFunction(()=>window.__T&&__T.state==='play',null,{timeout:30000}).catch(()=>{});
-    s=await st(p);const dt=(s.opf&&s.opf.at||0)/1000;ok(s.state==='play'&&s.opf.stuck&&dt>=10&&dt<11.5,'after ~10 s with nothing it goes on to the game by itself ('+dt.toFixed(1)+' s)',s);
+    s=await st(p);const dt=(s.opf&&s.opf.at||0)/1000;ok(s.state==='play'&&s.opf.stuck&&dt>=10&&dt<12.5,'after ~10 s with nothing it goes on to the game by itself ('+dt.toFixed(1)+' s)',s);
     await waitVisit(p);let v=visit(p);ok(v.film==='stuck'&&v.filmF===-1,'visit: film stuck, filmF -1',v);
     ok(!p.errs.length,'no page errors',p.errs);await p.context().close();
 

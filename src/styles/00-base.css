@@ -200,6 +200,10 @@ body.cine #lbT,body.cine #lbB{height:0}#lbB{overflow:visible;background:none}
 /* v104: while the film has no picture yet (or is waiting for data), a small gold ring turns in the middle instead of a black screen */
 #opWait{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:3px solid rgba(255,213,106,.18);border-top-color:#ffd56a;
   opacity:0;transition:opacity .3s;pointer-events:none;animation:opSpin .9s linear infinite;box-shadow:0 0 16px 6px rgba(0,0,0,.4),inset 0 0 10px 3px rgba(0,0,0,.35)}
+#opSub{position:absolute;left:0;top:0;margin:0;transform:translate(-50%,-50%);box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  padding:.1em .55em;background:#000;color:#ffe28c;font-family:'TitilliumH','Titillium Web','Segoe UI',system-ui,sans-serif;font-weight:700;
+  line-height:1.1;letter-spacing:.02em;white-space:nowrap;border-radius:.18em;pointer-events:none} /* v104: Spanish over the film's English subtitles */
+#opSub[hidden]{display:none}
 #opening.wait #opWait{opacity:.85;transition-delay:.4s} /* v104: only if the first picture takes a moment */
 @keyframes opSpin{to{transform:rotate(360deg)}}
 #opBar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.07);opacity:0;transition:opacity .5s}
